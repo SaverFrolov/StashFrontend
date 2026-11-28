@@ -1,5 +1,6 @@
 import "../global.css";
 import { useEffect } from "react";
+import { View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -28,9 +29,9 @@ const queryClient = new QueryClient({
 });
 
 function ThemedShell() {
-  const { theme } = useTheme();
+  const { theme, tokens } = useTheme();
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: tokens.bg }}>
       <AuroraBackground />
       <StatusBar style={theme === "dark" ? "light" : "dark"} />
       <ToastProvider>
@@ -54,7 +55,7 @@ function ThemedShell() {
         <OfflineBanner />
         <SessionExpiredDialog />
       </ToastProvider>
-    </>
+    </View>
   );
 }
 
