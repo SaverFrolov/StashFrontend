@@ -5,6 +5,7 @@ import { Folder, Inbox, Search, Settings, Sparkles, Tags } from "lucide-react-na
 import { useTranslation } from "react-i18next";
 import { fonts, useTheme } from "../../src/theme/ThemeProvider";
 import { useAuth } from "../../src/state/AuthContext";
+import { Onboarding } from "../../src/components/Onboarding";
 
 /** Bottom tab bar: Inbox, Search, Collections, Tags, Settings (glass background). */
 export default function TabsLayout() {
@@ -16,6 +17,8 @@ export default function TabsLayout() {
   if (!session) return <Redirect href="/(auth)/login" />;
 
   return (
+    <>
+    <Onboarding />
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -89,5 +92,6 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    </>
   );
 }

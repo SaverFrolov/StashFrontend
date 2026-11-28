@@ -322,6 +322,14 @@ export class RestApi implements ApiClient {
     return this.req<void>(`/api-tokens/${id}`, { method: "DELETE" });
   }
 
+  async exportObsidian(opts: { scope?: string; collectionId?: string; itemIds?: string[] } = {}): Promise<{ data: string; filename: string; mime: string }> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (this.session) headers.Authorization = `Bearer ${this.session.token}`;
+    const res = await fetch(`${this.baseUrl}/export/obsidian`, { method: "POST", headers, body: JSON.stringify(opts) });
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    return res.json();
+  }
+
   async exportData(options: ExportOptions): Promise<ExportResult> {
     const headers: Record<string, string> = {};
     if (this.session) headers.Authorization = `Bearer ${this.session.token}`;
