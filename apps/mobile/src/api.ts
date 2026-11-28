@@ -5,9 +5,13 @@ import type { ApiClient, Session } from "@inbox/api-client";
 let client: ApiClient | null = null;
 
 /** Always REST. EXPO_PUBLIC_API_BASE_URL overrides the default same-origin URL. */
+const DEFAULT_BASE = "https://stashapp.ru";
+
 export function getApiClient(): ApiClient {
   if (!client) {
-    client = new RestApi(config.apiBaseUrl ?? "");
+    // На native относительный URL не резолвится: пустой base = мёртвые запросы.
+    const base = config.apiBaseUrl && config.apiBaseUrl.trim() ? config.apiBaseUrl : DEFAULT_BASE;
+    client = new RestApi(base);
   }
   return client;
 }

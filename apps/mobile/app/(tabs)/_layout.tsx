@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, View } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { BlurView } from "expo-blur";
-import { Folder, Inbox, Search, Settings, Tags } from "lucide-react-native";
+import { Folder, Inbox, Search, Settings, Sparkles, Tags } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { fonts, useTheme } from "../../src/theme/ThemeProvider";
 import { useAuth } from "../../src/state/AuthContext";
@@ -78,6 +78,14 @@ export default function TabsLayout() {
         options={{
           title: t("common.settings"),
           tabBarIcon: ({ color, size }) => <Settings color={color} size={size} strokeWidth={1.5} />,
+        }}
+      />
+          <Tabs.Screen
+        name="ask"
+        options={{
+          title: "Ask",
+          tabBarLabel: "Ask",
+          tabBarIcon: ({ color, size }) => <Sparkles color={color} size={size} strokeWidth={1.5} />,
         }}
       />
     </Tabs>
