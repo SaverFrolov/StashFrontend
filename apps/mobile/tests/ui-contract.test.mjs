@@ -20,3 +20,7 @@ for (const f of ["src/components/Composer.tsx", "src/components/Button.tsx", "sr
   ok(!/className=|Dimensions\.|useWindowDimensions|PixelRatio|\d+%/.test(R(f)), "no banned sizing: " + f);
 }
 process.exit(fail ? 1 : 0);
+ok(/BUTTON_MIN_HEIGHT_MD = 48/.test(btn) && /BUTTON_MIN_HEIGHT_SM = 44/.test(btn), "Button: min-height constants 48/44");
+ok(/minHeight: sz\.minH/.test(btn), "Button: minHeight on sizing layer");
+ok(!/maxHeight/.test(btn), "Button: no maxHeight");
+ok(/paddingVertical: BUTTON_PADDING_V/.test(btn) && /BUTTON_PADDING_V = 12/.test(btn), "Button: paddingVertical 12");
