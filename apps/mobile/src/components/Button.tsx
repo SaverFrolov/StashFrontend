@@ -18,110 +18,82 @@ export interface ButtonProps {
   accessibilityLabel?: string;
 }
 
-/**
- * Primary: vertical accent gradient + green glow (web parity: shadow-glow).
- * Android colored shadows are unreliable pre-API 28 — elevation is the
- * fallback; an SVG halo replacement is a Phase 7 polish item.
- */
+/** Кнопки как на сайте: primary — вертикальный accent-градиент с свечением,
+ * secondary — поверхность с фирменной кромкой, ghost/danger — tint. */
 export function Button({
-  label,
-  onPress,
-  variant = "secondary",
-  size = "md",
-  icon,
-  disabled,
-  loading,
-  fullWidth,
-  accessibilityLabel,
+  label, onPress, variant = "secondary", size = "md", icon,
+  disabled, loading, fullWidth, accessibilityLabel,
 }: ButtonProps) {
-  const { tokens } = useTheme();
+  const { tokens, theme } = useTheme();
+  const dark = theme === "dark";
   const height = size === "md" ? touchTargets.preferred : touchTargets.min;
   const isPrimary = variant === "primary";
 
-  const textColor = isPrimary
-    ? "#FFFFFF" // the only allowed white: text on accent buttons
-    : variant === "danger"
-      ? tokens.danger
-      : tokens.text;
+  const textColor = isPrimary ? "#FFFFFF"
+    : variant === "danger" ? tokens.danger
+    : variant === "ghost" ? tokens.accent
+    : tokens.text;
 
-  const containerStyle = [
-    styles.base,
-    { height, borderRadius: radii.control },
-    fullWidth && styles.fullWidth,
-    !isPrimary && {
-      backgroundColor: variant === "ghost" ? "transparent" : tokens.surface,
-      borderColor: variant === "ghost" ? "transparent" : variant === "danger" ? tokens.danger : tokens.glassBorder,
-      borderWidth: variant === "ghost" ? 0 : StyleSheet.hairlineWidth,
-    },
-    isPrimary && {
-      shadowColor: tokens.accent,
-      shadowOpacity: 0.4,
-      shadowRadius: 9,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 6,
-    },
-  ];
-
-  const content = (
-    <View style={styles.content}>
-      {loading ? (
-        <ActivityIndicator size="small" color={textColor} />
-      ) : (
-        <>
-          {icon}
-          <Text
-            style={{
-              color: textColor,
-              fontFamily: fonts.medium,
-              fontSize: size === "md" ? 16 : 14,
-              lineHeight: size === "md" ? 24 : 20,
-            }}
-            numberOfLines={1}
-          >
-            {label}
-          </Text>
-        </>
-      )}
-    </View>
-  );
+  const borderColor = variant === "secondary" ? tokens.borderStrong
+    : variant === "danger" ? tokens.danger : "transparent";
+  const bg = variant === "secondary" ? tokens.surface
+    : variant === "danger" ? (dark ? "rgba(249,112,102,0.12)" : "rgba(180,35,24,0.08)")
+    : "transparent";
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: Boolean(disabled) || loading }}
       disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
-        containerStyle,
-        (pressed || disabled) && { opacity: disabled ? 0.5 : 0.85 },
+        {
+          height,
+          borderRadius: radii.control,
+          borderWidth: variant === "secondary" || variant === "danger" ? StyleSheet.hairlineWidth : 0,
+          borderColor,
+          backgroundColor: isPrimary ? tokens.accent : bg,
+          alignItems: "center",
+          justifyContent: "center",
+          paddingHorizontal: 16,
+          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+          ...(isPrimary && {
+            shadowColor: tokens.accent,
+            shadowOpacity: 0.4,
+            shadowRadius: 9,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 6,
+          }),
+        },
+        fullWidth && { alignSelf: "stretch" },
       ]}
     >
-      {isPrimary ? (
+      {isPrimary && (
         <LinearGradient
           colors={[tokens.accent, tokens.accentHover]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={StyleSheet.absoluteFill}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: radii.control }]}
         />
-      ) : null}
-      {content}
+      )}
+      <View style={st.row}>
+        {loading ? (
+          <ActivityIndicator size="small" color={isPrimary ? "#FFFFFF" : tokens.accent} />
+        ) : (
+          icon
+        )}
+        <Text
+          numberOfLines={1}
+          style={{ color: textColor, fontFamily: fonts.semibold, fontSize: size === "md" ? 15 : 13 }}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    overflow: "hidden",
-  },
-  fullWidth: { alignSelf: "stretch" },
-  content: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
+const st = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
 });
