@@ -16,7 +16,7 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
   const sz = size === "sm" ? SZ.sm : SZ.md;
   const isPrimary = variant === "primary";
   const destructive = variant === "destructive" || variant === "danger";
-  const align = (fullWidth ? { alignSelf: "stretch" } : { alignSelf: "flex-start" }) as const;
+  const align: { alignSelf: "stretch" | "flex-start" } = fullWidth ? { alignSelf: "stretch" } : { alignSelf: "flex-start" };
 
   const row = (
     <View style={st.row}>
