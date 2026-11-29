@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { fonts, useTheme } from "../theme/ThemeProvider";
 
 export type ButtonVariant = "primary" | "secondary" | "destructive" | "danger" | "ghost";
@@ -8,38 +7,37 @@ export interface ButtonProps {
   label: string; onPress?: () => void; variant?: ButtonVariant; size?: "md" | "sm" | "lg";
   icon?: ReactNode; disabled?: boolean; loading?: boolean; fullWidth?: boolean; accessibilityLabel?: string;
 }
+/** Primary — как кнопка «Дальше» в онбординге: сплошной акцент, radius 14,
+ * paddingVertical 14, белая полужирная подпись по центру. */
 export function Button({ label, onPress, variant = "secondary", size = "md", icon, disabled, loading, fullWidth, accessibilityLabel }: ButtonProps) {
   const { tokens } = useTheme();
+  const mult = size === "lg" ? 1.5 : size === "sm" ? 0.85 : 1;
   const destructive = variant === "destructive" || variant === "danger";
   const isPrimary = variant === "primary";
-  const mult = size === "lg" ? 1.5 : size === "sm" ? 0.85 : 1;
   const align = { alignSelf: fullWidth ? "stretch" : "flex-start" } as const;
 
   if (!isPrimary) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled: !!disabled }} disabled={disabled || loading} onPress={onPress} hitSlop={8}
-        style={({ pressed }) => [{ minHeight: 44 * mult, paddingHorizontal: 12 * mult, borderRadius: 10, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, align]}>
+        style={({ pressed }) => [{ minHeight: 44 * mult, paddingHorizontal: 12 * mult, borderRadius: 14, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, align]}>
         <Text numberOfLines={1} style={{ color: destructive ? tokens.danger : tokens.accent, fontFamily: fonts.semibold, fontSize: 16 * mult, lineHeight: 22 * mult, textAlign: "center" }}>{label}</Text>
       </Pressable>
     );
   }
 
-  const core = (
+  return (
     <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }} disabled={disabled || loading} onPress={onPress}
-      style={({ pressed }) => [st.base, { minHeight: (size === "sm" ? 44 : 56) * mult, paddingHorizontal: 24 * mult, borderRadius: 16 * mult, backgroundColor: tokens.accent, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, align]}>
-      <LinearGradient colors={[tokens.accentHover, tokens.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 * mult }]} />
+      style={({ pressed }) => [st.base, {
+        minHeight: 52 * mult, paddingHorizontal: 20 * mult, paddingVertical: 14 * mult, borderRadius: 14,
+        backgroundColor: tokens.accent, opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+      }, align]}>
       <View style={st.row}>
         {loading ? <ActivityIndicator size="small" color="#FFFFFF" /> : icon}
-        <Text numberOfLines={1} style={{ color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: (size === "sm" ? 15 : 17) * mult, lineHeight: 24 * mult, textAlign: "center", includeFontPadding: false, textAlignVertical: "center" }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: 16 * mult, lineHeight: 22 * mult, includeFontPadding: false, textAlignVertical: "center", textAlign: "center" }}>{label}</Text>
       </View>
     </Pressable>
-  );
-  return (
-    <View style={{ shadowColor: tokens.accent, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderRadius: 16 * mult, ...align }}>
-      {core}
-    </View>
   );
 }
 export function ButtonRow({ children }: { children: ReactNode }) {
