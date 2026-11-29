@@ -36,7 +36,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const theme: "light" | "dark" =
     mode === "system" ? (system === "dark" ? "dark" : "light") : mode;
-  const tokens = theme === "dark" ? darkTokens : lightTokens;
+  const base = theme === "dark" ? darkTokens : lightTokens;
+  // Сплошные поверхности вместо полупрозрачного glass: на native без
+  // корректного backdrop rgba-карточки вымывают контраст в серый.
+  const tokens = {
+    ...base,
+    surface: theme === "dark" ? "#16221C" : "#F4FAF6",
+    surfaceSubtle: theme === "dark" ? "#1E2C25" : "#EAF4ED",
+  };
 
   const setMode = useCallback((next: ThemeMode) => {
     mmkv.set(THEME_KEY, next);
