@@ -174,7 +174,7 @@ export const layout = {
 } as const;
 
 /** Touch targets: >=44dp (48 preferred); compact filter bar >=32dp. */
-export const touchTargets = { min: 44, preferred: 52 } as const;
+export const touchTargets = { min: 44, preferred: 52, compactMin: 40 } as const;
 
 /** Condensing filter bar hysteresis thresholds (px) — same on web and mobile. */
 export const condenseThresholds = {

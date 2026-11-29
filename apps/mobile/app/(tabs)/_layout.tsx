@@ -23,7 +23,6 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: "transparent" },
-        contentStyle: { backgroundColor: "transparent" },
         tabBarStyle: {
           // Normal flow (not absolute): screens and the docked composer must
           // sit above the bar without manual height math. Glass look comes
@@ -47,7 +46,6 @@ export default function TabsLayout() {
         tabBarActiveTintColor: tokens.accent,
         tabBarInactiveTintColor: tokens.textTertiary,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-        tabBarStyle: { height: 64, paddingBottom: 8, paddingTop: 6 },
       }}
     >
       <Tabs.Screen
