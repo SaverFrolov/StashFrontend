@@ -23,6 +23,7 @@ import { ApiTokenSheet } from "../../src/components/ApiTokenSheet";
 import type { ApiTokenSheetHandle } from "../../src/components/ApiTokenSheet";
 import { useToast } from "../../src/components/Toast";
 import { formatBytes } from "../../src/lib/format";
+import { BUILD_INFO } from "../../src/buildInfo";
 
 /** S10 — settings: Account, Appearance & language, AI processing, Capture, Data, About. */
 export default function SettingsTab() {
@@ -345,7 +346,7 @@ function AboutSection() {
       <Text style={{ fontSize: 14, lineHeight: 20, color: tokens.textSecondary, fontFamily: fonts.regular }}>
         {t("settings.aboutVersion")}:{" "}
         <Text style={{ color: tokens.text, fontFamily: fonts.medium }}>
-          {APP_NAME} 0.1.0
+          {APP_NAME} {BUILD_INFO.version} · {BUILD_INFO.hash} · {BUILD_INFO.branch} · {BUILD_INFO.bundle}{BUILD_INFO.dirty ? " · dirty" : ""}
         </Text>
       </Text>
       <Text style={{ fontSize: 14, lineHeight: 20, color: tokens.textSecondary, fontFamily: fonts.regular }}>
