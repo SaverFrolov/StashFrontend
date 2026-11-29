@@ -77,7 +77,7 @@ export default function LoginScreen() {
         loading={busy}
         disabled={!email.trim() || !password}
         onPress={() => void submit()}
-        fullWidth
+       
       />
       <Link href="/(auth)/reset-password" asChild>
         <Pressable hitSlop={8} style={{ alignSelf: "center" }}>

@@ -26,7 +26,7 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
         backgroundColor: isPrimary ? "#0E7C66" : bg,
         borderWidth: variant === "secondary" || destructive ? 1 : 0, borderColor: border,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-      }, fullWidth && { alignSelf: "stretch" }]}
+      }, { alignSelf: fullWidth ? "stretch" : "flex-start" }]}
     >
       {isPrimary && <LinearGradient colors={["#0E7C66", "#0A6552"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
       <View style={st.row}>
@@ -44,7 +44,7 @@ export function ButtonRow({ children }: { children: ReactNode }) {
     <View style={{ flexDirection: "row", gap: 12 }}>
       {arr.map((c, i) => (
         <View key={i} style={{ flex: 1 }}>
-          {isValidElement(c) ? cloneElement(c as any, { fullWidth: true }) : c}
+          {c}
         </View>
       ))}
     </View>

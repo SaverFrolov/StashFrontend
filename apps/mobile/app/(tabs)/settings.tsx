@@ -102,7 +102,7 @@ function AccountSection() {
           onPress={() => void signOut().then(() => router.replace("/(auth)/login"))}
         />
       </View>
-      <Button variant="danger" label={t("settings.deleteAccount")} onPress={() => setDeleteOpen(true)} fullWidth />
+      <Button variant="danger" label={t("settings.deleteAccount")} onPress={() => setDeleteOpen(true)} />
 
       {/* M6 — delete account with type-to-confirm */}
       <Dialog
@@ -272,7 +272,7 @@ function AiSection() {
         />
       </View>
 
-      <Button variant="primary" label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} fullWidth />
+      <Button variant="primary" label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} />
     </SectionCard>
   );
 }
@@ -319,7 +319,7 @@ function DataSection() {
             variant="primary"
             label={t("settings.dataExportAll")}
             onPress={() => exportRef.current?.open({ scope: "all" })}
-            fullWidth
+           
           />
           <ExportSheet ref={exportRef} />
         </>
