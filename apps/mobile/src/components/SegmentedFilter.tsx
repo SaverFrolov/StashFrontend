@@ -4,12 +4,12 @@ export interface SegOption { value: string; label: string }
 export function SegmentedFilter({ options, value, onChange, compact, ariaLabel, stack }: { options: SegOption[]; value: string; onChange: (v: string) => void; compact?: boolean; ariaLabel?: string; stack?: boolean }) {
   const { tokens } = useTheme();
   return (
-    <View accessibilityLabel={ariaLabel} style={[st.wrap, { backgroundColor: tokens.accentSubtle, borderColor: tokens.glassBorder }, stack && { flexDirection: "column" }]}>
+    <View accessibilityLabel={ariaLabel} style={[st.wrap, { backgroundColor: `rgba(${tokens.accentRgb.join(",")},0.08)`, borderColor: `rgba(${tokens.accentRgb.join(",")},0.25)` }, stack && { flexDirection: "column" }]}>
       {options.map((o) => {
         const active = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onChange(o.value)}
-            style={[st.seg, compact && { minHeight: 40 }, stack && { width: "100%" }, active && { backgroundColor: tokens.accentSubtle, borderColor: tokens.accent, borderWidth: 1, borderRadius: 9 }]}>
+            style={[st.seg, compact && { minHeight: 40 }, stack && { width: "100%" }, active && { backgroundColor: `rgba(${tokens.accentRgb.join(",")},0.18)`, borderColor: tokens.accent, borderWidth: 1, borderRadius: 9 }]}>
             <Text numberOfLines={2} style={{ color: active ? tokens.text : tokens.textTertiary, fontFamily: active ? fonts.semibold : fonts.medium, fontSize: 14, textAlign: "center", paddingHorizontal: 12 }}>{o.label}</Text>
           </Pressable>
         );

@@ -3,12 +3,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { fonts, useTheme } from "../theme/ThemeProvider";
-export function FilterBar({ value, onChange, condensed }: { value: string; onChange: (v: any) => void; condensed?: boolean }) {
+export interface FilterOption { value: string; label: string }
+export function FilterBar({ value, onChange, condensed, options, progress }: { value: string; onChange: (v: any) => void; condensed?: boolean; options?: FilterOption[]; progress?: any }) {
   const { t } = useTranslation();
   const { tokens } = useTheme();
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<any>(null);
   const pos = useRef<Record<string, number>>({});
-  const opts = [
+  const opts = options ?? [
     { value: "all", label: t("feed.filterAll") },
     { value: "attention", label: t("feed.filterAttention") },
     { value: "link", label: t("feed.filterLinks") },
@@ -16,6 +17,7 @@ export function FilterBar({ value, onChange, condensed }: { value: string; onCha
     { value: "file", label: t("feed.filterFiles") },
     { value: "audio", label: t("feed.filterAudio") },
   ];
+  const green = (a: number) => `rgba(${tokens.accentRgb.join(",")},${a})`;
   useEffect(() => { const x = pos.current[value]; if (x != null) ref.current?.scrollTo({ x: Math.max(0, x - 16), animated: true }); }, [value]);
   return (
     <View style={{ backgroundColor: tokens.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: tokens.border }}>
@@ -25,7 +27,7 @@ export function FilterBar({ value, onChange, condensed }: { value: string; onCha
           return (
             <Pressable key={o.value} accessibilityRole="button" accessibilityState={{ selected: active }} hitSlop={4}
               onLayout={(e) => { pos.current[o.value] = e.nativeEvent.layout.x; }} onPress={() => onChange(o.value)}
-              style={[st.chip, condensed && { height: 30 }, { borderColor: active ? tokens.accent : tokens.glassBorder, backgroundColor: active ? tokens.accentSubtle : "transparent" }]}>
+              style={[st.chip, condensed && { height: 30 }, { borderColor: active ? tokens.accent : green(0.3), backgroundColor: active ? green(0.18) : "transparent" }]}>
               <Text numberOfLines={1} style={{ color: active ? tokens.text : tokens.textTertiary, fontFamily: active ? fonts.semibold : fonts.medium, fontSize: 13 }}>{o.label}</Text>
             </Pressable>
           );

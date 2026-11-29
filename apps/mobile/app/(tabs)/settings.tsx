@@ -12,7 +12,7 @@ import { setAppLanguage } from "../../src/i18n";
 import { getApiClient } from "../../src/api";
 import { useAuth } from "../../src/state/AuthContext";
 import { SectionCard } from "../../src/components/SectionCard";
-import { Button } from "../../src/components/Button";
+import { Button, ButtonRow } from "../../src/components/Button";
 import { Field, Input } from "../../src/components/Field";
 import { Chip } from "../../src/components/Chip";
 import { Dialog } from "../../src/components/Dialog";
