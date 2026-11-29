@@ -91,7 +91,7 @@ function AccountSection() {
       </Field>
       <View style={styles.row}>
         <Button
-          variant="primary" size="lg"
+          variant="primary"
           label={t("common.save")}
           loading={save.isPending}
           disabled={!password && name === session?.user.name}
@@ -273,7 +273,7 @@ function AiSection() {
         />
       </View>
 
-      <Button variant="primary" size="lg" fullWidth label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} />
+      <Button variant="primary" fullWidth label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} />
     </SectionCard>
   );
 }
@@ -317,7 +317,7 @@ function DataSection() {
       {features.export ? (
         <>
           <Button
-            variant="primary" size="lg" fullWidth
+            variant="primary" fullWidth
             label={t("settings.dataExportAll")}
             onPress={() => exportRef.current?.open({ scope: "all" })}
            

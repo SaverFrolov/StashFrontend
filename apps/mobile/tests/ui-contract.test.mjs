@@ -17,3 +17,9 @@ for (const f of ["src/components/Composer.tsx","src/components/Button.tsx","src/
   ok(!/className=|Dimensions\.|useWindowDimensions|PixelRatio|\d+%/.test(s), "no banned sizing: " + f);
 }
 process.exit(fail ? 1 : 0);
+const btn = R("src/components/Button.tsx");
+ok(/minHeight: sz\.minH/.test(btn) && /minH: 48/.test(btn), "Button: minHeight 48");
+ok(/paddingHorizontal: 16/.test(btn), "Button: paddingHorizontal 16");
+ok(/justifyContent: "center"/.test(btn) && /alignItems: "center"/.test(btn), "Button: centered");
+ok(!/className=/.test(btn), "Button: no className");
+ok(/fontSize: sz\.font/.test(btn) && /font: 16/.test(btn), "Button: fixed fontSize 16");
