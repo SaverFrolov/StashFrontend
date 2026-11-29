@@ -1,9 +1,8 @@
-import { Monitor, Smartphone, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, KeyRound, Plus, Smartphone, Trash2 } from "lucide-react";
+import { Monitor, Download, Copy, KeyRound, Plus, Smartphone, Trash2 } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -40,6 +39,22 @@ const sectionLabelKey: Record<Section, string> = {
 };
 
 /** S10 /settings — left sub-navigation on desktop; top tabs on mobile. */
+
+/** Скачивание нативных клиентов: Windows (.exe) и Android (.apk). */
+function DownloadsSection() {
+  return (
+    <section className="rounded-2xl border border-slate-200/60 dark:border-white/10 bg-white/70 dark:bg-white/5 p-5 backdrop-blur">
+      <h3 className="text-base font-semibold mb-1">Приложение</h3>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Нативные клиенты Stash для компьютера и телефона</p>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <a href="/downloads/Stash-windows.exe" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-white bg-gradient-to-r from-[#2DD4BF] to-[#0E7C66] shadow-[0_10px_28px_-10px_rgba(45,212,191,0.55)] hover:brightness-110 active:scale-[0.98] transition"><Monitor size={18} /> Скачать для Windows</a>
+        <a href="/downloads/Stash-android.apk" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[#0E7C66] dark:text-[#3FB59B] border border-[#0E7C66]/40 dark:border-[#3FB59B]/40 bg-[#0E7C66]/5 dark:bg-[#3FB59B]/10 hover:bg-[#0E7C66]/10 active:scale-[0.98] transition"><Smartphone size={18} /> Скачать для Android</a>
+      </div>
+      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><Download size={13} /> Windows — portable .exe, без установки. Android — APK, разрешите установку из браузера.</p>
+    </section>
+  );
+}
+
 export function SettingsScreen() {
   const { t } = useTranslation();
 
