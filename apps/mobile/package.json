@@ -10,7 +10,8 @@
     "build": "tsc --noEmit",
     "test": "vitest run",
     "prebuild": "node ../../scripts/inject-build-info.mjs",
-    "buildinfo": "node ../../scripts/inject-build-info.mjs"
+    "buildinfo": "node ../../scripts/inject-build-info.mjs",
+    "eas-build-pre-install": "node scripts/build-info.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
