@@ -46,7 +46,8 @@ export default function TabsLayout() {
         ),
         tabBarActiveTintColor: tokens.accent,
         tabBarInactiveTintColor: tokens.textTertiary,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14 },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
+        tabBarStyle: { height: 64, paddingBottom: 8, paddingTop: 6 },
       }}
     >
       <Tabs.Screen

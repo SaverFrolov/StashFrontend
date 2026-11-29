@@ -34,7 +34,7 @@ export function Chip({ label, children, onPress, dashed, active }: ChipProps) {
     </>
   );
   const boxStyle = {
-    height: 24,
+    height: 48,
     borderRadius: radii.control,
     borderWidth: StyleSheet.hairlineWidth,
     borderStyle: dashed ? ("dashed" as const) : ("solid" as const),
@@ -73,7 +73,7 @@ export function TagChip({ label, suggested, onAccept, onRemove, acceptLabel, rem
       style={[
         styles.row,
         {
-          minHeight: 24,
+          minHeight: 48,
           borderRadius: radii.control,
           borderWidth: StyleSheet.hairlineWidth,
           borderStyle: suggested ? "dashed" : "solid",

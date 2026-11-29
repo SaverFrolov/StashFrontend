@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   },
   dateInput: {
     borderWidth: StyleSheet.hairlineWidth,
-    minHeight: 40,
+    minHeight: 48,
     paddingHorizontal: 10,
     fontFamily: fonts.regular,
     fontSize: 14,

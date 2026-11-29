@@ -151,7 +151,7 @@ export function Composer() {
           {urlPreview ? (
             <View style={styles.chipRow}>
               <Link2 size={12} color={tokens.textTertiary} strokeWidth={1.5} />
-              <Text numberOfLines={1} style={{ color: tokens.textTertiary, fontFamily: fonts.regular, fontSize: 11 }}>
+              <Text numberOfLines={1} style={{ color: tokens.textTertiary, fontFamily: fonts.regular, fontSize: 13 }}>
                 {urlPreview} — {t("composer.linkChip")}
               </Text>
             </View>
@@ -251,21 +251,21 @@ const styles = StyleSheet.create({
   },
   iconBtn: {
     width: 40,
-    height: 40,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
   },
   sendRound: {
     width: 40,
-    height: 40,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 20,
     shadowColor: "#0E7C66",
     shadowOpacity: 0.4,
     shadowRadius: 9,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 48 },
     elevation: 4,
   },
 });
