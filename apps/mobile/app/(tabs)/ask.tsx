@@ -173,6 +173,6 @@ function makeStyles(C: Pal) {
     composer: { flexDirection: "row", gap: 8, alignItems: "flex-end", paddingHorizontal: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: C.surface },
     input: { flex: 1, color: C.text, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, maxHeight: 120, fontFamily: fonts.regular },
     send: { backgroundColor: C.accent, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12 },
-    sendText: { color: C.onAccent, fontFamily: fonts.semibold },
+    sendText: { color: C.onAccent, fontFamily: fonts.semibold, textAlign: "center" },
   });
 }
