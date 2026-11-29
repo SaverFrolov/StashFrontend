@@ -45,7 +45,7 @@ export default function CollectionsTab() {
           {t("collections.title")}
         </Text>
         <Button
-          size="lg"
+          size="sm"
           variant="primary"
           label={t("collections.newCollection")}
           icon={<Plus size={14} color="#FFFFFF" strokeWidth={1.5} />}
@@ -62,7 +62,7 @@ export default function CollectionsTab() {
           <Text style={{ color: tokens.textSecondary, fontFamily: fonts.regular, fontSize: 14 }}>
             {t("common.errorGeneric")}
           </Text>
-          <Button size="lg" variant="secondary" label={t("common.retry")} onPress={() => void refetch()} />
+          <Button size="sm" variant="secondary" label={t("common.retry")} onPress={() => void refetch()} />
         </View>
       ) : (collections ?? []).length === 0 ? (
         <View style={styles.center}>

@@ -21,7 +21,7 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
       <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled: !!disabled }} disabled={disabled || loading} onPress={onPress} hitSlop={8}
         style={({ pressed }) => [{ minHeight: 44 * mult, paddingHorizontal: 12 * mult, borderRadius: 16, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }, align]}>
-        <Text numberOfLines={1} style={{ color: destructive ? tokens.danger : tokens.accent, fontFamily: fonts.semibold, fontSize: 16 * mult, lineHeight: 22 * mult, textAlign: "center" }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: destructive ? tokens.danger : tokens.accent, fontFamily: fonts.semibold, fontSize: size === "lg" ? 16 : size === "sm" ? 14 : 16, lineHeight: 22, textAlign: "center" }}>{label}</Text>
       </Pressable>
     );
   }
@@ -33,7 +33,7 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
       <LinearGradient colors={[tokens.accentHover, tokens.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
       <View style={st.row}>
         {loading ? <ActivityIndicator size="small" color="#FFFFFF" /> : icon}
-        <Text numberOfLines={1} style={{ color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: 17 * mult, lineHeight: 24 * mult, includeFontPadding: false, textAlignVertical: "center", textAlign: "center" }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: "#FFFFFF", fontFamily: fonts.semibold, fontSize: size === "lg" ? 18 : size === "sm" ? 14 : 16, lineHeight: size === "lg" ? 24 : 22, includeFontPadding: false, textAlignVertical: "center", textAlign: "center" }}>{label}</Text>
       </View>
     </Pressable>
   );
