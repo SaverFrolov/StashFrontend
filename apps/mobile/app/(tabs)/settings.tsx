@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AiSettings } from "@inbox/api-client";
 import { APP_NAME, features } from "@inbox/api-client";
 import { fonts, useTheme } from "../../src/theme/ThemeProvider";
+import type { ThemeMode } from "../../src/theme/ThemeProvider";
 import { setAppLanguage } from "../../src/i18n";
 import { getApiClient } from "../../src/api";
 import { useAuth } from "../../src/state/AuthContext";
@@ -138,14 +139,23 @@ function AccountSection() {
 
 function AppearanceSection() {
   const { t, i18n } = useTranslation();
+  const { tokens, mode, setMode } = useTheme();
+
   return (
     <SectionCard title={t("settings.sectionLanguage", { defaultValue: "Язык" })}>
-      <SegmentedControl
-        role="radio"
-        value={i18n.resolvedLanguage === "en" ? "en" : "ru"}
-        onChange={(v) => setAppLanguage(v as "ru" | "en")}
-        options={[{ value: "ru", label: "Русский" }, { value: "en", label: "English" }]}
-      />
+      <View style={styles.row}>
+        <Text style={{ fontSize: 13, color: tokens.textSecondary, fontFamily: fonts.medium }}>
+          {t("settings.appearanceLanguage")}
+        </Text>
+        {(["ru", "en"] as const).map((lng) => (
+          <Chip
+            key={lng}
+            label={lng === "ru" ? "Русский" : "English"}
+            active={i18n.resolvedLanguage === lng}
+            onPress={() => setAppLanguage(lng)}
+          />
+        ))}
+      </View>
     </SectionCard>
   );
 }

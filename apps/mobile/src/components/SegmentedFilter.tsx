@@ -1,105 +1,23 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { radii, touchTargets } from "@inbox/ui-core";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, useTheme } from "../theme/ThemeProvider";
-
-export interface SegmentOption<T extends string> {
-  value: T;
-  label: string;
-}
-
-export interface SegmentedFilterProps<T extends string> {
-  options: SegmentOption<T>[];
-  value: T;
-  onChange: (value: T) => void;
-  ariaLabel: string;
-  /** Lower height and tighter padding (web compact parity); targets stay >= 32dp */
-  compact?: boolean;
-}
-
-/** Single-row segmented control (S4 filters, S6 search modes). */
-export function SegmentedFilter<T extends string>({
-  options,
-  value,
-  onChange,
-  ariaLabel,
-  compact,
-}: SegmentedFilterProps<T>) {
+export interface SegOption { value: string; label: string }
+export function SegmentedFilter({ options, value, onChange, compact, ariaLabel, stack }: { options: SegOption[]; value: string; onChange: (v: string) => void; compact?: boolean; ariaLabel?: string; stack?: boolean }) {
   const { tokens } = useTheme();
-  const optionHeight = touchTargets.compactMin; // 32dp — spec minimum for compact mode
-
   return (
-    <View
-      accessibilityRole="tablist"
-      accessibilityLabel={ariaLabel}
-      style={[
-        styles.container,
-        {
-          borderRadius: radii.control,
-          borderColor: tokens.border,
-          borderWidth: StyleSheet.hairlineWidth,
-          backgroundColor: tokens.surfaceSubtle,
-          padding: compact ? 2 : 4,
-        },
-      ]}
-    >
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-      >
-        {options.map((opt) => {
-          const selected = opt.value === value;
-          return (
-            <Pressable
-              key={opt.value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => onChange(opt.value)}
-              style={({ pressed }) => [
-                styles.option,
-                {
-                  height: optionHeight,
-                  borderRadius: 4,
-                  paddingHorizontal: compact ? 10 : 12,
-                  backgroundColor: selected ? tokens.surface : "transparent",
-                  borderColor: selected ? tokens.border : "transparent",
-                  borderWidth: selected ? StyleSheet.hairlineWidth : 0,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-            >
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: selected ? tokens.text : tokens.textSecondary,
-                  fontFamily: fonts.medium,
-                  fontSize: 13,
-                  lineHeight: 18,
-                }}
-              >
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+    <View accessibilityLabel={ariaLabel} style={[st.wrap, { backgroundColor: tokens.accentSubtle, borderColor: tokens.glassBorder }, stack && { flexDirection: "column" }]}>
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => onChange(o.value)}
+            style={[st.seg, compact && { minHeight: 40 }, stack && { width: "100%" }, active && { backgroundColor: tokens.accentSubtle, borderColor: tokens.accent, borderWidth: 1, borderRadius: 9 }]}>
+            <Text numberOfLines={2} style={{ color: active ? tokens.text : tokens.textTertiary, fontFamily: active ? fonts.semibold : fonts.medium, fontSize: 14, textAlign: "center", paddingHorizontal: 12 }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  option: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
+const st = StyleSheet.create({
+  wrap: { flexDirection: "row", padding: 4, borderRadius: 12, borderWidth: 1, gap: 4 },
+  seg: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 9 },
 });
