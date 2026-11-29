@@ -1,3 +1,4 @@
+import { Monitor, Smartphone, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -585,7 +586,8 @@ function AboutSection() {
         <div>
           <dt className="text-text-tertiary">{t("settings.aboutLicenses")}</dt>
           <dd className="text-text-secondary">{t("settings.aboutLicensesList")}</dd>
-        </div>
+        <DownloadsSection />
+    </div>
       </dl>
     </SectionCard>
   );

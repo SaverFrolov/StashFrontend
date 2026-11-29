@@ -1,0 +1,18 @@
+.admin-scroll{scrollbar-width:thin;scrollbar-color:rgba(14,124,102,.5) rgba(127,127,127,.12)}
+.admin-scroll::-webkit-scrollbar{height:8px;width:8px}
+.admin-scroll::-webkit-scrollbar-track{background:rgba(127,127,127,.12);border-radius:99px}
+.admin-scroll::-webkit-scrollbar-thumb{background:rgba(14,124,102,.5);border-radius:99px}
+.admin-scroll::-webkit-scrollbar-thumb:hover{background:rgba(14,124,102,.85)}
+.admin-bar{height:4px;border-radius:99px;background:rgba(127,127,127,.16);overflow:hidden}
+.admin-bar>i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#0E7C66,#2DD4BF);transition:width .45s cubic-bezier(.2,.9,.25,1)}
+.admin-card{animation:adminIn .22s ease both}
+@keyframes adminIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.admin-stat{position:relative;overflow:hidden}
+.admin-stat::after{content:"";position:absolute;inset:auto -30% -60% auto;width:120px;height:120px;
+  border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.18),transparent 70%);pointer-events:none}
+.admin-spin{animation:adminSpin .9s linear infinite}
+@keyframes adminSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .admin-card{animation:none}.admin-bar>i{transition:none}.admin-spin{animation:none}
+}
