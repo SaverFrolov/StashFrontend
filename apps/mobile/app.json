@@ -54,14 +54,14 @@
         }
       },
       "eas": {
-        "projectId": "4f39ef6d-e9bb-4d77-8d24-101190bbf49c"
+        "projectId": "725606fb-aeea-4639-867b-ce729326f11d"
       }
     },
-    "owner": "saverz",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#0B1512"
-    }
+    },
+    "owner": "saverssx"
   }
 }

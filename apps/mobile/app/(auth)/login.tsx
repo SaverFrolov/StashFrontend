@@ -72,7 +72,7 @@ export default function LoginScreen() {
         />
       </Field>
       <Button
-        variant="primary" fullWidth
+        variant="primary" fullWidth size="lg"
         label={t("common.signIn")}
         loading={busy}
         disabled={!email.trim() || !password}
