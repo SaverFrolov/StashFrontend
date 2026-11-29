@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { fonts, useTheme } from "../theme/ThemeProvider";
@@ -22,7 +22,7 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
       accessibilityState={{ disabled: !!disabled }} disabled={disabled || loading} onPress={onPress}
       hitSlop={variant === "ghost" ? 8 : undefined}
       style={({ pressed }) => [st.base, {
-        minHeight: sm ? 44 : 48, paddingHorizontal: sm ? 14 : 20, paddingVertical: 12, borderRadius: 10,
+        minHeight: sm ? 44 : 48, paddingHorizontal: sm ? 14 : 20, paddingVertical: 12, borderRadius: 10, width: fullWidth ? "100%" : undefined,
         backgroundColor: isPrimary ? "#0E7C66" : bg,
         borderWidth: variant === "secondary" || destructive ? 1 : 0, borderColor: border,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
@@ -40,7 +40,15 @@ export function Button({ label, onPress, variant = "secondary", size = "md", ico
 }
 export function ButtonRow({ children }: { children: ReactNode }) {
   const arr = Array.isArray(children) ? children : [children];
-  return <View style={{ flexDirection: "row", gap: 12 }}>{arr.map((c, i) => <View key={i} style={{ flex: 1 }}>{c}</View>)}</View>;
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      {arr.map((c, i) => (
+        <View key={i} style={{ flex: 1 }}>
+          {isValidElement(c) ? cloneElement(c as any, { fullWidth: true }) : c}
+        </View>
+      ))}
+    </View>
+  );
 }
 const st = StyleSheet.create({
   base: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden" },
