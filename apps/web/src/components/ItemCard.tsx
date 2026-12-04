@@ -114,7 +114,7 @@ export const ItemCard = memo(function ItemCard({
 
   const openOriginal = () => {
     if (item.source.url) window.open(item.source.url, "_blank", "noopener,noreferrer");
-    else if (item.original.file) window.open(item.original.file.url, "_blank", "noopener,noreferrer");
+    else if (item.original.file) { const a = document.createElement("a"); a.href = item.original.file.url; a.download = item.original.file.name; a.click(); }
   };
   const hasOriginal = Boolean(item.source.url || item.original.file);
 
@@ -266,8 +266,8 @@ export const ItemCard = memo(function ItemCard({
           {hasOriginal && (
             <button
               type="button"
-              aria-label={t("item.openOriginal")}
-              title={t("item.openOriginal")}
+              aria-label={item.source.url ? t("item.openSource") : t("item.downloadFile")}
+              title={item.source.url ? t("item.openSource") : t("item.downloadFile")}
               className="rounded p-1.5 text-text-secondary hover:bg-surface-subtle hover:text-text"
               onClick={openOriginal}
             >

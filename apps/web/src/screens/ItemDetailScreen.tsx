@@ -349,11 +349,12 @@ function ItemDetailContent({
               size="sm"
               onClick={() => {
                 const url = item.source.url ?? item.original.file?.url;
+                if (item.original.file && !item.source.url) { const a = document.createElement("a"); a.href = url; a.download = item.original.file.name; a.click(); return; }
                 if (url) window.open(url, "_blank", "noopener,noreferrer");
               }}
             >
               {item.original.file ? <Download size={14} strokeWidth={1.5} aria-hidden /> : <ExternalLink size={14} strokeWidth={1.5} aria-hidden />}
-              {t("item.openOriginal")}
+              {item.source.url ? t("item.openSource") : t("item.downloadFile")}
             </Button>
           )}
           <Button size="sm" onClick={() => openAddToCollection([item.id])}>

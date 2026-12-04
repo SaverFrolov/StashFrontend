@@ -43,14 +43,14 @@ const sectionLabelKey: Record<Section, string> = {
 /** Скачивание нативных клиентов: Windows (.exe) и Android (.apk). */
 function DownloadsSection() {
   return (
-    <section className="rounded-2xl border border-slate-200/60 dark:border-white/10 bg-white/70 dark:bg-white/5 p-5 backdrop-blur">
-      <h3 className="text-base font-semibold mb-1">Приложение</h3>
-      <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Нативные клиенты Stash для компьютера и телефона</p>
+    <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+      <h3 className="text-base font-semibold text-white">Приложение</h3>
+      <p className="text-sm text-slate-400 mb-4">Нативные клиенты Stash для компьютера и телефона</p>
       <div className="flex flex-col sm:flex-row gap-3">
-        <a href="/downloads/Stash-windows.exe" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-white bg-gradient-to-r from-[#2DD4BF] to-[#0E7C66] shadow-[0_10px_28px_-10px_rgba(45,212,191,0.55)] hover:brightness-110 active:scale-[0.98] transition"><Monitor size={18} /> Скачать для Windows</a>
-        <a href="/downloads/Stash-android.apk" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[#0E7C66] dark:text-[#3FB59B] border border-[#0E7C66]/40 dark:border-[#3FB59B]/40 bg-[#0E7C66]/5 dark:bg-[#3FB59B]/10 hover:bg-[#0E7C66]/10 active:scale-[0.98] transition"><Smartphone size={18} /> Скачать для Android</a>
+        <a href="/downloads/Stash-windows.exe" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] shadow-[0_10px_28px_-10px_rgba(14,124,102,0.55)] hover:brightness-110 active:scale-[0.98] transition"><Monitor size={18} /> Скачать для Windows</a>
+        <a href="/downloads/Stash-android.apk" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[#3FB59B] border border-[#3FB59B]/40 bg-[#3FB59B]/10 hover:bg-[#3FB59B]/15 active:scale-[0.98] transition"><Smartphone size={18} /> Скачать для Android</a>
       </div>
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5"><Download size={13} /> Windows — portable .exe, без установки. Android — APK, разрешите установку из браузера.</p>
+      <p className="text-sm text-slate-400 mt-3 text-xs flex items-center gap-1.5"><Download size={13} /> Windows — portable .exe, без установки. Android — APK, разрешите установку из браузера.</p>
     </section>
   );
 }

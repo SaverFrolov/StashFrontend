@@ -431,7 +431,7 @@ export default function ItemDetailRoute() {
             <Button
               variant="primary"
               size="sm"
-              label={t("item.openOriginal")}
+              label={item.source?.url ? t("item.openSource") : t("item.downloadFile")}
               icon={
                 item.original.file ? (
                   <Download size={14} color="#FFFFFF" strokeWidth={1.5} />
