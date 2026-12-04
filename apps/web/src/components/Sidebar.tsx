@@ -2,21 +2,7 @@ import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  FolderPlus,
-  Inbox as InboxIcon,
-  Monitor,
-  Moon,
-  Plus,
-  Search,
-  Settings,
-  Shield,
-  Sun,
-  Tag as TagIcon,
-  Folder,
-  LogOut,
- Sparkles,, Users } from "lucide-react";
+import { AlertCircle, FolderPlus, Inbox as InboxIcon, Monitor, Moon, Plus, Search, Settings, Shield, Sun, Tag as TagIcon, Folder, LogOut, Sparkles, Users } from "lucide-react";
 import { Avatar, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, cn } from "@inbox/ui";
 import { APP_NAME } from "@inbox/api-client";
 import { useApi } from "../state/api";
