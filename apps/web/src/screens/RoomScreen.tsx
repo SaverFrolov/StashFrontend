@@ -5,8 +5,8 @@ import { roomsApi, pickToken } from "../lib/roomsApi";
 
 export default function RoomScreen() {
   const { id = "" } = useParams();
-  const { session } = useAuth();
-  const token = pickToken(session);
+  const authCtx = useAuth() as any;
+  const token = pickToken(authCtx);
   const [items, setItems] = useState<any[]>([]);
   const [text, setText] = useState("");
   const [link, setLink] = useState("");

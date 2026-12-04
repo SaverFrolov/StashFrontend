@@ -5,8 +5,8 @@ import { roomsApi, pickToken } from "../lib/roomsApi";
 
 export default function JoinScreen() {
   const { token: invite = "" } = useParams();
-  const { session } = useAuth();
-  const auth = pickToken(session);
+  const authCtx = useAuth() as any;
+  const auth = pickToken(authCtx);
   const nav = useNavigate();
   const [msg, setMsg] = useState("Вход в комнату…");
   const [failed, setFailed] = useState(false);

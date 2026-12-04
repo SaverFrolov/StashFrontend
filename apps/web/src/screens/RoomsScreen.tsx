@@ -4,8 +4,8 @@ import { useAuth } from "../state/auth";
 import { roomsApi, pickToken } from "../lib/roomsApi";
 
 export default function RoomsScreen() {
-  const { session } = useAuth();
-  const token = pickToken(session);
+  const authCtx = useAuth() as any;
+  const token = pickToken(authCtx);
   const nav = useNavigate();
   const [rooms, setRooms] = useState<any[]>([]);
   const [name, setName] = useState("");

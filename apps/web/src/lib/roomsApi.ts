@@ -6,8 +6,11 @@ async function req(token: string, path: string, opts: RequestInit = {}) {
   if (!r.ok) throw new Error((await r.text()) || `HTTP ${r.status}`);
   return r.json() as Promise<any>;
 }
-export const pickToken = (s: any): string =>
-  s?.token ?? s?.accessToken ?? s?.access_token ?? s?.access ?? s?.session?.token ?? "";
+export const pickToken = (a: any): string => {
+  const s = a?.session ?? a;
+  if (typeof s === "string") return s;
+  return s?.token ?? s?.accessToken ?? s?.access_token ?? s?.access ?? a?.token ?? a?.accessToken ?? "";
+};
 export const roomsApi = {
   list: (t: string) => req(t, "/rooms"),
   create: (t: string, name: string) => req(t, "/rooms", { method: "POST", body: JSON.stringify({ name }) }),
