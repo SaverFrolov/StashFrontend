@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Paperclip, Mic, Square } from "lucide-react";
+import { Paperclip, Mic, Square, Plus } from "lucide-react";
 import { roomsApi } from "../lib/roomsApi";
 
 const toDataUrl = (b: Blob) => new Promise<string>((res, rej) => {
@@ -76,24 +76,42 @@ export function RoomComposer({ token, roomId, onAdded, onError }:
   };
 
   return (
-    <div className="mb-4">
-      <div className="flex gap-2 mb-2">
-        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="Заметка или ссылка" className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 outline-none focus:border-[#3FB59B]/60" />
+    <div className="mb-4 space-y-2">
+      {/* Поле ввода заметки */}
+      <input value={text} onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); add(); } }}
+        placeholder="Заметка или ссылка"
+        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-[#3FB59B]/60" />
+      
+      {/* Поле тегов */}
+      <input value={tags} onChange={(e) => setTags(e.target.value)}
+        placeholder="Теги через запятую (необязательно)"
+        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-[#3FB59B]/60" />
+      
+      {/* Кнопки действий — адаптивный ряд */}
+      <div className="flex gap-2 flex-wrap">
+        {/* Кнопка добавить — главная */}
+        <button onClick={add} disabled={busy || !text.trim()}
+          className="flex-1 min-w-[120px] rounded-xl px-5 py-3 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] disabled:opacity-40 flex items-center justify-center gap-2">
+          <Plus size={18} />
+          {busy ? "Добавляю…" : "Добавить"}
+        </button>
+        
+        {/* Скрепка */}
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => pickFiles(e.target.files)} />
-        <button onClick={() => fileRef.current?.click()} disabled={busy} title="Прикрепить файл"
-          className="rounded-xl border border-white/10 px-3 py-2 opacity-80 hover:opacity-100 disabled:opacity-40"><Paperclip size={18} /></button>
-        <button onClick={toggleRec} disabled={busy} title={rec ? "Остановить запись" : "Записать голосовое"}
-          className={`rounded-xl border px-3 py-2 ${rec ? "border-red-500 text-red-400" : "border-white/10 opacity-80 hover:opacity-100"} disabled:opacity-40`}>
+        <button onClick={() => fileRef.current?.click()} disabled={busy}
+          title="Прикрепить файл"
+          className="rounded-xl border border-white/10 px-4 py-3 opacity-80 hover:opacity-100 disabled:opacity-40">
+          <Paperclip size={18} />
+        </button>
+        
+        {/* Микрофон */}
+        <button onClick={toggleRec} disabled={busy}
+          title={rec ? "Остановить запись" : "Записать голосовое"}
+          className={`rounded-xl border px-4 py-3 ${rec ? "border-red-500 text-red-400" : "border-white/10 opacity-80 hover:opacity-100"} disabled:opacity-40`}>
           {rec ? <Square size={18} /> : <Mic size={18} />}
         </button>
-        <button onClick={add} disabled={busy || !text.trim()}
-          className="rounded-xl px-5 py-2 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] disabled:opacity-40">
-          {busy ? "…" : "Добавить"}
-        </button>
       </div>
-      <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Теги через запятую"
-        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-[#3FB59B]/60" />
     </div>
   );
 }
