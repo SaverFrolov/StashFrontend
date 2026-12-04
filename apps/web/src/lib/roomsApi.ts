@@ -17,11 +17,24 @@ export const pickToken = (a: any): string => {
   } catch { /* приватный режим */ }
   return "";
 };
+export type RoomQuery = { q?: string; type?: string; tag?: string };
 export const roomsApi = {
   list: (t: string) => req(t, "/rooms/list"),
   create: (t: string, name: string) => req(t, "/rooms", { method: "POST", body: JSON.stringify({ name }) }),
-  items: (t: string, id: string) => req(t, `/rooms/${id}/items`),
-  add: (t: string, id: string, text: string) => req(t, `/rooms/${id}/items`, { method: "POST", body: JSON.stringify({ kind: "text", text }) }),
+  items: (t: string, id: string, p: RoomQuery = {}) => {
+    const qs = new URLSearchParams();
+    if (p.q) qs.set("q", p.q);
+    if (p.type) qs.set("type", p.type);
+    if (p.tag) qs.set("tag", p.tag);
+    const s = qs.toString();
+    return req(t, `/rooms/${id}/items${s ? "?" + s : ""}`);
+  },
+  add: (t: string, id: string, body: { kind: string; text?: string; url?: string; tags?: string[] }) =>
+    req(t, `/rooms/${id}/items`, { method: "POST", body: JSON.stringify(body) }),
+  patch: (t: string, id: string, iid: string, body: { title?: string; comment?: string; tags?: string[] }) =>
+    req(t, `/rooms/${id}/items/${iid}`, { method: "PATCH", body: JSON.stringify(body) }),
+  remove: (t: string, id: string, iid: string) => req(t, `/rooms/${id}/items/${iid}`, { method: "DELETE" }),
+  tags: (t: string, id: string) => req(t, `/rooms/${id}/tags`),
   invite: (t: string, id: string) => req(t, `/rooms/${id}/invite`, { method: "POST" }),
   join: (t: string, invite: string) => req(t, `/join/${invite}`, { method: "POST" }),
 };
