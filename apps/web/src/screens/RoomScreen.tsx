@@ -5,21 +5,13 @@ import { useAuth } from "../state/auth";
 import { roomsApi, pickToken } from "../lib/roomsApi";
 import { RoomComposer } from "../components/RoomComposer";
 
-const TYPES = [
-  { v: "", label: "Все" },
-  { v: "text", label: "Заметки" },
-  { v: "link", label: "Ссылки" },
-  { v: "pdf", label: "PDF" },
-  { v: "docx", label: "Word" },
-];
+
 
 export default function RoomScreen() {
   const { id = "" } = useParams();
   const token = pickToken(useAuth() as any);
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const [type, setType] = useState("");
-  const [tag, setTag] = useState("");
   const [err, setErr] = useState("");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -29,19 +21,12 @@ export default function RoomScreen() {
   const [eTags, setETags] = useState("");
 
   const itemsQ = useQuery({
-    queryKey: ["room-items", id, q, type, tag],
-    queryFn: () => roomsApi.items(token, id, { q, type, tag }),
+    queryKey: ["room-items", id, q],
+    queryFn: () => roomsApi.items(token, id, { q }),
     enabled: !!token && !!id,
     refetchInterval: 5000,
   });
-  const tagsQ = useQuery({
-    queryKey: ["room-tags", id],
-    queryFn: () => roomsApi.tags(token, id),
-    enabled: !!token && !!id,
-    refetchInterval: 15000,
-  });
   const items: any[] = (itemsQ.data as any[]) ?? [];
-  const tagList: any[] = (tagsQ.data as any[]) ?? [];
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["room-items", id] });
@@ -96,26 +81,9 @@ export default function RoomScreen() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по комнате"
           className="w-full mb-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2 outline-none focus:border-[#3FB59B]/60" />
 
-        <div className="flex flex-wrap gap-2 mb-3">
-          {TYPES.map((t) => (
-            <button key={t.v} onClick={() => setType(t.v)}
-              className={`rounded-full px-3 py-1 text-xs border ${type === t.v ? "border-[#3FB59B] text-[#3FB59B]" : "border-white/10 opacity-70 hover:opacity-100"}`}>
-              {t.label}
-            </button>
-          ))}
-        </div>
+v>
 
-        {!!tagList.length && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {tag && <button onClick={() => setTag("")} className="rounded-full px-3 py-1 text-xs border border-white/10 opacity-70">сбросить тег</button>}
-            {tagList.map((t) => (
-              <button key={t.tag} onClick={() => setTag(t.tag === tag ? "" : t.tag)}
-                className={`rounded-full px-3 py-1 text-xs border ${tag === t.tag ? "border-[#3FB59B] text-[#3FB59B]" : "border-white/10 opacity-70 hover:opacity-100"}`}>
-                #{t.tag} <span className="opacity-50">{t.n}</span>
-              </button>
-            ))}
-          </div>
-        )}
+
 
         <RoomComposer token={token} roomId={id} onAdded={refresh} onError={setErr} />
 
