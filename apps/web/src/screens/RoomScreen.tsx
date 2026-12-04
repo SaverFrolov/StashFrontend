@@ -129,6 +129,7 @@ export default function RoomScreen() {
               className="w-full text-left rounded-xl border border-white/10 bg-white/5 px-4 py-3 hover:bg-white/10 transition">
               <div className="font-medium">{it.title || "(без заголовка)"}</div>
               {it.original_text && <div className="text-sm opacity-70 line-clamp-2 whitespace-pre-wrap">{it.original_text}</div>}
+              {!it.original_text && it.ai_annotation && <div className="text-sm opacity-70 line-clamp-2">{it.ai_annotation}</div>}
               {it.file_name && (
                 <span onClick={async (e) => { e.stopPropagation(); try { await roomsApi.download(token, id, it.id, it.file_name); } catch (x: any) { setErr(String(x?.message || x)); } }}
                   className="inline-block mt-1 text-xs text-[#3FB59B] underline-offset-2 hover:underline">⬇ {it.file_name}</span>
@@ -150,6 +151,7 @@ export default function RoomScreen() {
             <div className="text-xs opacity-50 mb-2">{open.type}</div>
             <input value={eTitle} onChange={(e) => setETitle(e.target.value)} className="w-full mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-medium" />
             {open.original_text && <div className="mb-3 text-sm opacity-80 whitespace-pre-wrap">{open.original_text}</div>}
+            {open.ai_annotation && <div className="mb-3 rounded-xl border border-[#3FB59B]/20 bg-[#3FB59B]/5 px-3 py-2 text-sm whitespace-pre-wrap">{open.ai_annotation}</div>}
             {open.source?.url && <a href={open.source.url} target="_blank" rel="noreferrer" className="block mb-3 text-sm text-[#3FB59B] break-all">{open.source.url}</a>}
             <textarea value={eComment} onChange={(e) => setEComment(e.target.value)} placeholder="Комментарий"
               className="w-full mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm min-h-[80px]" />
