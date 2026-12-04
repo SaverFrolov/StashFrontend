@@ -44,7 +44,7 @@ export function LoginScreen() {
     setError(undefined);
     try {
       await signIn(email, password);
-      navigate("/inbox", { replace: true });
+      navigate(from || "/inbox", { replace: true });
     } catch {
       setError(t("auth.invalidCredentials"));
     } finally {

@@ -65,13 +65,13 @@ export function App() {
                             <Route path="/tags" element={<TagsScreen />} />
                             <Route path="/admin" element={<AdminScreen />} />
                             <Route path="/settings/*" element={<SettingsScreen />} />
+                            <Route path="/rooms" element={<RoomsScreen />} />
+                            <Route path="/rooms/:id" element={<RoomScreen />} />
                             <Route path="*" element={<NotFoundScreen />} />
                           </Route>
                           <Route path="/capture" element={<CaptureScreen />} />
+                          <Route path="/join/:token" element={<JoinScreen />} />
                         </Route>
-                      <Route path="/rooms" element={<RoomsScreen />} />
-<Route path="/rooms/:id" element={<RoomScreen />} />
-<Route path="/join/:token" element={<JoinScreen />} />
 </Routes>
                     </Suspense>
                   </CommandPaletteProvider>

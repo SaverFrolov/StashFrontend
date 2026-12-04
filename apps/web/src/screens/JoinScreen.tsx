@@ -1,12 +1,29 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { roomsApi } from "../lib/roomsApi";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { useAuth } from "../state/auth";
+import { roomsApi, pickToken } from "../lib/roomsApi";
+
 export default function JoinScreen() {
-  const { token = "" } = useParams();
+  const { token: invite = "" } = useParams();
+  const { session } = useAuth();
+  const auth = pickToken(session);
   const nav = useNavigate();
   const [msg, setMsg] = useState("Вход в комнату…");
+  const [failed, setFailed] = useState(false);
+  const done = useRef(false);
+
   useEffect(() => {
-    roomsApi.join(token).then((r) => nav(`/rooms/${r.room_id}`)).catch(() => setMsg("Приглашение недействительно или истекло. Войдите в аккаунт и откройте ссылку снова."));
-  }, [token]);
-  return <div className="p-6 max-w-md mx-auto text-center">{msg}</div>;
+    if (done.current || !auth || !invite) return;
+    done.current = true;
+    roomsApi.join(auth, invite)
+      .then((r) => nav(`/rooms/${r.room_id}`, { replace: true }))
+      .catch(() => { setFailed(true); setMsg("Приглашение недействительно или истекло."); });
+  }, [auth, invite, nav]);
+
+  return (
+    <div className="p-8 max-w-md mx-auto text-center">
+      <div className="text-lg font-semibold mb-2">{msg}</div>
+      {failed && <Link to="/rooms" className="text-[#3FB59B] underline-offset-2 hover:underline">Перейти к комнатам</Link>}
+    </div>
+  );
 }

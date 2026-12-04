@@ -1,25 +1,54 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { roomsApi } from "../lib/roomsApi";
+import { useAuth } from "../state/auth";
+import { roomsApi, pickToken } from "../lib/roomsApi";
+
 export default function RoomsScreen() {
+  const { session } = useAuth();
+  const token = pickToken(session);
+  const nav = useNavigate();
   const [rooms, setRooms] = useState<any[]>([]);
   const [name, setName] = useState("");
-  const nav = useNavigate();
-  const load = () => roomsApi.list().then(setRooms).catch(() => {});
-  useEffect(() => { if (!localStorage.getItem("token")) nav("/login"); load(); }, []);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  const load = useCallback(async () => {
+    try { setErr(""); setRooms(await roomsApi.list(token)); }
+    catch (e: any) { setErr(String(e?.message || e)); }
+  }, [token]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const create = async () => {
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    try { const r = await roomsApi.create(token, name.trim()); setName(""); await load(); nav(`/rooms/${r.id}`); }
+    catch (e: any) { setErr(String(e?.message || e)); }
+    finally { setBusy(false); }
+  };
+
   return (
     <div className="p-6 max-w-3xl mx-auto">
-      <h1 className="text-xl font-semibold mb-4">Комнаты</h1>
+      <h1 className="text-xl font-semibold mb-1">Комнаты</h1>
+      <p className="text-sm opacity-60 mb-4">Общая база для нескольких участников. Данные комнаты изолированы от личного архива.</p>
       <div className="flex gap-2 mb-4">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Название комнаты" className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2" />
-        <button onClick={async () => { if (!name) return; await roomsApi.create(name); setName(""); load(); }} className="rounded-xl px-5 py-2 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552]">Создать</button>
+        <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()}
+          placeholder="Название комнаты" className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 outline-none focus:border-[#3FB59B]/60" />
+        <button onClick={create} disabled={busy || !name.trim()}
+          className="rounded-xl px-5 py-2 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] disabled:opacity-40">
+          {busy ? "Создаю…" : "Создать"}
+        </button>
       </div>
+      {err && <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm">{err}</div>}
       <div className="space-y-2">
         {rooms.map((r) => (
-          <button key={r.id} onClick={() => nav(`/rooms/${r.id}`)} className="w-full flex justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 hover:bg-white/10">
-            <span>{r.name}</span><span className="opacity-60">{r.role}</span>
+          <button key={r.id} onClick={() => nav(`/rooms/${r.id}`)}
+            className="w-full flex justify-between items-center rounded-xl border border-white/10 bg-white/5 px-4 py-3 hover:bg-white/10 transition">
+            <span className="font-medium">{r.name}</span>
+            <span className="text-xs opacity-60">{r.role}</span>
           </button>
         ))}
+        {!rooms.length && !err && <div className="opacity-50 text-sm">Комнат пока нет — создайте первую.</div>}
       </div>
     </div>
   );
