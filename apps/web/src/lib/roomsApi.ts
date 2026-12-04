@@ -9,7 +9,13 @@ async function req(token: string, path: string, opts: RequestInit = {}) {
 export const pickToken = (a: any): string => {
   const s = a?.session ?? a;
   if (typeof s === "string") return s;
-  return s?.token ?? s?.accessToken ?? s?.access_token ?? s?.access ?? a?.token ?? a?.accessToken ?? "";
+  const t = s?.token ?? s?.accessToken ?? s?.access_token ?? s?.access ?? a?.token ?? "";
+  if (t) return t;
+  try {
+    const raw = localStorage.getItem("stash-session");
+    if (raw) return JSON.parse(raw)?.token ?? "";
+  } catch { /* приватный режим */ }
+  return "";
 };
 export const roomsApi = {
   list: (t: string) => req(t, "/rooms"),
