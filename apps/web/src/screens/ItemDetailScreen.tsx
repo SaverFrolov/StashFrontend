@@ -349,7 +349,7 @@ function ItemDetailContent({
               size="sm"
               onClick={() => {
                 const url = item.source.url ?? item.original.file?.url;
-                if (item.original.file && !item.source.url) { const a = document.createElement("a"); a.href = url; a.download = item.original.file.name; a.click(); return; }
+                if (item.original.file && !item.source.url) { const a = document.createElement("a"); a.href = url ?? ""; a.download = item.original.file.name ?? "file"; a.click(); return; }
                 if (url) window.open(url, "_blank", "noopener,noreferrer");
               }}
             >

@@ -114,7 +114,7 @@ export const ItemCard = memo(function ItemCard({
 
   const openOriginal = () => {
     if (item.source.url) window.open(item.source.url, "_blank", "noopener,noreferrer");
-    else if (item.original.file) { const a = document.createElement("a"); a.href = item.original.file.url; a.download = item.original.file.name; a.click(); }
+    else if (item.original.file) { const a = document.createElement("a"); a.href = item.original.file.url ?? ""; a.download = item.original.file.name ?? "file"; a.click(); }
   };
   const hasOriginal = Boolean(item.source.url || item.original.file);
 
