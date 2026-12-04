@@ -12,7 +12,7 @@ import { setAppLanguage } from "../../src/i18n";
 import { getApiClient } from "../../src/api";
 import { useAuth } from "../../src/state/AuthContext";
 import { SectionCard } from "../../src/components/SectionCard";
-import { Button } from "../../src/components/Button";
+import { Button, ButtonRow } from "../../src/components/Button";
 import { Field, Input } from "../../src/components/Field";
 import { Chip } from "../../src/components/Chip";
 import { Dialog } from "../../src/components/Dialog";
@@ -23,6 +23,8 @@ import { ApiTokenSheet } from "../../src/components/ApiTokenSheet";
 import type { ApiTokenSheetHandle } from "../../src/components/ApiTokenSheet";
 import { useToast } from "../../src/components/Toast";
 import { formatBytes } from "../../src/lib/format";
+import { BUILD_INFO } from "../../src/buildInfo";
+import Constants from "expo-constants";
 
 /** S10 — settings: Account, Appearance & language, AI processing, Capture, Data, About. */
 export default function SettingsTab() {
@@ -101,7 +103,7 @@ function AccountSection() {
           onPress={() => void signOut().then(() => router.replace("/(auth)/login"))}
         />
       </View>
-      <Button variant="danger" label={t("settings.deleteAccount")} onPress={() => setDeleteOpen(true)} fullWidth />
+      <Button variant="danger" label={t("settings.deleteAccount")} onPress={() => setDeleteOpen(true)} />
 
       {/* M6 — delete account with type-to-confirm */}
       <Dialog
@@ -141,17 +143,7 @@ function AppearanceSection() {
   const { tokens, mode, setMode } = useTheme();
 
   return (
-    <SectionCard title={t("settings.sectionAppearance")}>
-      <SegmentedFilter
-        ariaLabel={t("settings.appearanceTheme")}
-        value={mode}
-        onChange={(v) => setMode(v as ThemeMode)}
-        options={[
-          { value: "system", label: t("shell.themeSystem") },
-          { value: "light", label: t("shell.themeLight") },
-          { value: "dark", label: t("shell.themeDark") },
-        ]}
-      />
+    <SectionCard title={t("settings.sectionLanguage", { defaultValue: "Язык" })}>
       <View style={styles.row}>
         <Text style={{ fontSize: 13, color: tokens.textSecondary, fontFamily: fonts.medium }}>
           {t("settings.appearanceLanguage")}
@@ -281,7 +273,7 @@ function AiSection() {
         />
       </View>
 
-      <Button variant="primary" label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} fullWidth />
+      <Button variant="primary" fullWidth label={t("common.save")} loading={save.isPending} onPress={() => save.mutate()} />
     </SectionCard>
   );
 }
@@ -325,10 +317,10 @@ function DataSection() {
       {features.export ? (
         <>
           <Button
-            variant="primary"
+            variant="primary" fullWidth
             label={t("settings.dataExportAll")}
             onPress={() => exportRef.current?.open({ scope: "all" })}
-            fullWidth
+           
           />
           <ExportSheet ref={exportRef} />
         </>
@@ -345,8 +337,11 @@ function AboutSection() {
       <Text style={{ fontSize: 14, lineHeight: 20, color: tokens.textSecondary, fontFamily: fonts.regular }}>
         {t("settings.aboutVersion")}:{" "}
         <Text style={{ color: tokens.text, fontFamily: fonts.medium }}>
-          {APP_NAME} 0.1.0
+          {APP_NAME} {BUILD_INFO.version} · {BUILD_INFO.hash} · {BUILD_INFO.branch} · {BUILD_INFO.bundle}{BUILD_INFO.dirty ? " · dirty" : ""}
         </Text>
+      <Text style={{ fontSize: 12, color: tokens.textTertiary, fontFamily: fonts.regular }}>
+        {BUILD_INFO.hash} · {BUILD_INFO.branch} · {BUILD_INFO.date.slice(0, 16).replace("T", " ")} · {BUILD_INFO.bundle}{BUILD_INFO.dirty ? " · dirty" : ""}
+      </Text>
       </Text>
       <Text style={{ fontSize: 14, lineHeight: 20, color: tokens.textSecondary, fontFamily: fonts.regular }}>
         <Text style={{ color: tokens.textTertiary }}>{t("settings.aboutLicenses")}: </Text>

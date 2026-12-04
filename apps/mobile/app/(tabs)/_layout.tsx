@@ -1,10 +1,11 @@
 import { Platform, StyleSheet, View } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { BlurView } from "expo-blur";
-import { Folder, Inbox, Search, Settings, Tags } from "lucide-react-native";
+import { Folder, Inbox, Search, Settings, Sparkles, Tags } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { fonts, useTheme } from "../../src/theme/ThemeProvider";
 import { useAuth } from "../../src/state/AuthContext";
+import { Onboarding } from "../../src/components/Onboarding";
 
 /** Bottom tab bar: Inbox, Search, Collections, Tags, Settings (glass background). */
 export default function TabsLayout() {
@@ -16,9 +17,12 @@ export default function TabsLayout() {
   if (!session) return <Redirect href="/(auth)/login" />;
 
   return (
+    <>
+    <Onboarding />
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: "transparent" },
         tabBarStyle: {
           // Normal flow (not absolute): screens and the docked composer must
           // sit above the bar without manual height math. Glass look comes
@@ -41,7 +45,7 @@ export default function TabsLayout() {
         ),
         tabBarActiveTintColor: tokens.accent,
         tabBarInactiveTintColor: tokens.textTertiary,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14 },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
       }}
     >
       <Tabs.Screen
@@ -80,6 +84,15 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Settings color={color} size={size} strokeWidth={1.5} />,
         }}
       />
+          <Tabs.Screen
+        name="ask"
+        options={{
+          title: "Ask",
+          tabBarLabel: "Ask",
+          tabBarIcon: ({ color, size }) => <Sparkles color={color} size={size} strokeWidth={1.5} />,
+        }}
+      />
     </Tabs>
+    </>
   );
 }

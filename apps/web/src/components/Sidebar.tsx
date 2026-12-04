@@ -11,10 +11,12 @@ import {
   Plus,
   Search,
   Settings,
+  Shield,
   Sun,
   Tag as TagIcon,
   Folder,
   LogOut,
+ Sparkles,
 } from "lucide-react";
 import { Avatar, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, cn } from "@inbox/ui";
 import { APP_NAME } from "@inbox/api-client";
@@ -137,6 +139,7 @@ export function Sidebar({
         <div className="flex flex-col gap-0.5">
           {navItem("/inbox", <InboxIcon size={20} strokeWidth={1.5} />, t("shell.inbox"))}
           {navItem("/search", <Search size={20} strokeWidth={1.5} />, t("shell.search"))}
+          {navItem("/ask", <Sparkles size={20} strokeWidth={1.5} />, t("shell.ask", { defaultValue: "Спроси архив" }))}
         </div>
 
         {/* Collections section — plays the role of the chat-history list */}
@@ -192,6 +195,7 @@ export function Sidebar({
 
         <div className="mt-4 flex flex-col gap-0.5">
           {navItem("/tags", <TagIcon size={20} strokeWidth={1.5} />, t("shell.tags"))}
+          {session?.user.isAdmin && navItem("/admin", <Shield size={20} strokeWidth={1.5} />, t("shell.admin"))}
           <button
             type="button"
             onClick={() => {

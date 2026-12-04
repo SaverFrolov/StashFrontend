@@ -1,4 +1,5 @@
 import type {
+  AdminOverview,
   AiSettings,
   ApiToken,
   AttentionCount,
@@ -18,8 +19,10 @@ import type {
   SearchFilters,
   SearchResult,
   Session,
+  SessionStorage,
   Tag,
   UsageInfo,
+  AskResponse,
 } from "./types";
 
 export interface ApiClient {
@@ -71,7 +74,7 @@ export interface ApiClient {
   getAiSettings(): Promise<AiSettings>;
   saveAiSettings(settings: Partial<AiSettings> & { apiKey?: string }): Promise<AiSettings>;
   testAiConnection(): Promise<{ ok: boolean; message?: string }>;
-  updateAccount(patch: { name?: string; password?: string }): Promise<void>;
+  updateAccount(patch: { name?: string; password?: string; currentPassword?: string }): Promise<void>;
   deleteAccount(): Promise<void>;
 
   // api tokens
@@ -80,8 +83,13 @@ export interface ApiClient {
   revokeApiToken(id: string): Promise<void>;
 
   // export / usage
+  ask(q: string): Promise<AskResponse>;
   exportData(options: ExportOptions): Promise<ExportResult>;
   usage(): Promise<UsageInfo>;
+
+  // admin (owner only; server returns 403 for everyone else)
+  adminOverview(): Promise<AdminOverview>;
+  adminDeleteUser(id: string): Promise<void>;
 }
 
 export const ATTENTION_STATUSES: ItemStatus[] = [
@@ -99,12 +107,33 @@ function qs(params: Record<string, string | number | boolean | undefined>): stri
   return s ? `?${s}` : "";
 }
 
+const SESSION_KEY = "stash-session";
+
 /** REST implementation used when VITE_API_BASE_URL is set. */
 export class RestApi implements ApiClient {
   constructor(
     private baseUrl: string,
     private session: Session | null = null,
-  ) {}
+    private storage?: SessionStorage,
+  ) {
+    if (!this.session && storage) {
+      try {
+        const raw = storage.getItem(SESSION_KEY);
+        if (raw) this.session = JSON.parse(raw) as Session;
+      } catch {
+        storage.removeItem(SESSION_KEY);
+      }
+    }
+  }
+
+  private persistSession(): void {
+    if (!this.storage) return;
+    if (this.session) this.storage.setItem(SESSION_KEY, JSON.stringify(this.session));
+    else this.storage.removeItem(SESSION_KEY);
+    if (typeof window !== "undefined") {
+      try { window.dispatchEvent(new CustomEvent("stash:session")); } catch { /* noop */ }
+    }
+  }
 
   private async req<T>(path: string, init?: RequestInit): Promise<T> {
     const headers = new Headers(init?.headers);
@@ -122,6 +151,7 @@ export class RestApi implements ApiClient {
       body: JSON.stringify({ email, password }),
     });
     this.session = s;
+    this.persistSession();
     return s;
   }
 
@@ -131,6 +161,7 @@ export class RestApi implements ApiClient {
       body: JSON.stringify({ name, email, password }),
     });
     this.session = s;
+    this.persistSession();
     return s;
   }
 
@@ -140,6 +171,7 @@ export class RestApi implements ApiClient {
 
   async signOut(): Promise<void> {
     this.session = null;
+    this.persistSession();
   }
 
   getSession(): Session | null {
@@ -149,6 +181,7 @@ export class RestApi implements ApiClient {
   /** Restore a persisted session (used by the mobile SecureStore bootstrap). */
   restoreSession(session: Session): void {
     this.session = session;
+    this.persistSession();
   }
 
   listItems(opts: { cursor?: string; limit?: number; filter?: "all" | "attention" | ItemType }): Promise<Page<Item>> {
@@ -266,7 +299,7 @@ export class RestApi implements ApiClient {
     return this.req<{ ok: boolean; message?: string }>("/settings/ai/test", { method: "POST" });
   }
 
-  updateAccount(patch: { name?: string; password?: string }): Promise<void> {
+  updateAccount(patch: { name?: string; password?: string; currentPassword?: string }): Promise<void> {
     return this.req<void>("/account", { method: "PATCH", body: JSON.stringify(patch) });
   }
 
@@ -289,6 +322,14 @@ export class RestApi implements ApiClient {
     return this.req<void>(`/api-tokens/${id}`, { method: "DELETE" });
   }
 
+  async exportObsidian(opts: { scope?: string; collectionId?: string; itemIds?: string[] } = {}): Promise<{ data: string; filename: string; mime: string }> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (this.session) headers.Authorization = `Bearer ${this.session.token}`;
+    const res = await fetch(`${this.baseUrl}/export/obsidian`, { method: "POST", headers, body: JSON.stringify(opts) });
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    return res.json();
+  }
+
   async exportData(options: ExportOptions): Promise<ExportResult> {
     const headers: Record<string, string> = {};
     if (this.session) headers.Authorization = `Bearer ${this.session.token}`;
@@ -298,8 +339,8 @@ export class RestApi implements ApiClient {
       body: JSON.stringify(options),
     });
     if (!res.ok) throw new Error(`API error ${res.status}`);
-    // Text-based transport (mock-compatible). A real binary ZIP export would
-    // need an ArrayBuffer channel — out of scope until a real backend exists.
+    // Text-based transport. A binary ZIP export would need an ArrayBuffer
+    // channel — out of scope (JSON/Markdown only, per product decision).
     const data = await res.text();
     const mime =
       res.headers.get("content-type")?.split(";")[0] ??
@@ -308,7 +349,19 @@ export class RestApi implements ApiClient {
     return { data, mime, filename: `stash-export.${ext}` };
   }
 
+  ask(q: string): Promise<AskResponse> {
+    return this.req<AskResponse>("/ask", { method: "POST", body: JSON.stringify({ q }) });
+  }
+
   usage(): Promise<UsageInfo> {
     return this.req<UsageInfo>("/usage");
+  }
+
+  adminOverview(): Promise<AdminOverview> {
+    return this.req<AdminOverview>("/admin/users");
+  }
+
+  adminDeleteUser(id: string): Promise<void> {
+    return this.req<void>(`/admin/users/${id}`, { method: "DELETE" });
   }
 }

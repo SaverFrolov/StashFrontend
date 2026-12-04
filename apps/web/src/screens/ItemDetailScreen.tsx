@@ -37,7 +37,7 @@ import {
 } from "@inbox/ui";
 import type { Item } from "@inbox/api-client";
 import { features } from "@inbox/api-client";
-import { useApi, ITEM_UPDATED_EVENT } from "../state/api";
+import { useApi } from "../state/api";
 import { useMediaQuery } from "../state/settings";
 import { useModals } from "../modals/ModalProvider";
 import { Feed } from "./InboxScreen";
@@ -97,6 +97,11 @@ export function ItemDetailScreen() {
     queryKey: ["item", id],
     queryFn: () => api.getItem(id!),
     enabled: Boolean(id),
+    // Live pipeline updates: poll while the item is being processed.
+    refetchInterval: (query) =>
+      query.state.data?.status === "extracting" || query.state.data?.status === "annotating"
+        ? 3000
+        : false,
   });
 
   const relatedQuery = useQuery({
@@ -107,14 +112,13 @@ export function ItemDetailScreen() {
 
   const collectionsQuery = useQuery({ queryKey: ["collections"], queryFn: () => api.listCollections() });
 
+  const itemStatus = itemQuery.data?.status;
   useEffect(() => {
-    const handler = () => {
-      void queryClient.invalidateQueries({ queryKey: ["item", id] });
+    if (itemStatus && itemStatus !== "extracting" && itemStatus !== "annotating") {
       void queryClient.invalidateQueries({ queryKey: ["feed"] });
-    };
-    window.addEventListener(ITEM_UPDATED_EVENT, handler);
-    return () => window.removeEventListener(ITEM_UPDATED_EVENT, handler);
-  }, [queryClient, id]);
+      void queryClient.invalidateQueries({ queryKey: ["attention-count"] });
+    }
+  }, [itemStatus, queryClient]);
 
   const item = itemQuery.data;
 
@@ -345,11 +349,12 @@ function ItemDetailContent({
               size="sm"
               onClick={() => {
                 const url = item.source.url ?? item.original.file?.url;
+                if (item.original.file && !item.source.url) { const a = document.createElement("a"); a.href = url ?? ""; a.download = item.original.file.name ?? "file"; a.click(); return; }
                 if (url) window.open(url, "_blank", "noopener,noreferrer");
               }}
             >
               {item.original.file ? <Download size={14} strokeWidth={1.5} aria-hidden /> : <ExternalLink size={14} strokeWidth={1.5} aria-hidden />}
-              {t("item.openOriginal")}
+              {item.source.url ? t("item.openSource") : t("item.downloadFile")}
             </Button>
           )}
           <Button size="sm" onClick={() => openAddToCollection([item.id])}>
@@ -452,6 +457,13 @@ function ItemDetailContent({
             src={item.original.file.url}
             className="mt-2 w-full rounded-control border border-border bg-black"
             aria-label={item.original.file.name}
+          />
+        )}
+        {item.type === "image" && item.original.file && (
+          <img
+            src={item.original.file.url}
+            alt={item.original.file.name}
+            className="mt-2 max-h-[70vh] w-full rounded-control border border-border object-contain"
           />
         )}
         {!item.original.text && !item.original.file && !item.source.url && (

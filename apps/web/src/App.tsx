@@ -12,8 +12,10 @@ import { ResetPasswordScreen } from "./screens/ResetPasswordScreen";
 import { InboxScreen } from "./screens/InboxScreen";
 import { ItemDetailScreen } from "./screens/ItemDetailScreen";
 import { SearchScreen } from "./screens/SearchScreen";
+import { AskScreen } from "./screens/AskScreen";
 import { CollectionsScreen, CollectionDetailScreen } from "./screens/CollectionsScreen";
 import { TagsScreen } from "./screens/TagsScreen";
+import { AdminScreen } from "./screens/AdminScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { CaptureScreen } from "./screens/CaptureScreen";
 import { NotFoundScreen } from "./screens/NotFoundScreen";
@@ -54,9 +56,11 @@ export function App() {
                             <Route path="/inbox" element={<InboxScreen />} />
                             <Route path="/items/:id" element={<ItemDetailScreen />} />
                             <Route path="/search" element={<SearchScreen />} />
+                            <Route path="/ask" element={<AskScreen />} />
                             <Route path="/collections" element={<CollectionsScreen />} />
                             <Route path="/collections/:id" element={<CollectionDetailScreen />} />
                             <Route path="/tags" element={<TagsScreen />} />
+                            <Route path="/admin" element={<AdminScreen />} />
                             <Route path="/settings/*" element={<SettingsScreen />} />
                             <Route path="*" element={<NotFoundScreen />} />
                           </Route>

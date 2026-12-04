@@ -32,7 +32,7 @@ export const ExportSheet = forwardRef<ExportSheetHandle>(function ExportSheet(_p
   const [scope, setScope] = useState<ExportOptions["scope"]>("all");
   const [collectionId, setCollectionId] = useState<string | undefined>();
   const [itemIds, setItemIds] = useState<string[] | undefined>();
-  const [format, setFormat] = useState<"json" | "markdown">("json");
+  const [format, setFormat] = useState<"json" | "markdown" | "obsidian">("json");
   const [includeOriginals, setIncludeOriginals] = useState(true);
   const [includeExtracted, setIncludeExtracted] = useState(true);
   const [includeAi, setIncludeAi] = useState(true);
@@ -51,19 +51,25 @@ export const ExportSheet = forwardRef<ExportSheetHandle>(function ExportSheet(_p
   const runExport = async () => {
     setBusy(true);
     try {
-      const result = await api.exportData({
-        scope,
-        collectionId: scope === "collection" ? collectionId : undefined,
-        itemIds: scope === "selected" ? itemIds : undefined,
-        format,
-        includeOriginals,
-        includeExtracted,
-        includeAi,
-        includeComments,
-      });
+      const result = format === "obsidian"
+        ? await (api as unknown as { exportObsidian(o: Record<string, unknown>): Promise<{ data: string; filename: string; mime: string }> }).exportObsidian({
+            scope,
+            collectionId: scope === "collection" ? collectionId : undefined,
+            itemIds: scope === "selected" ? itemIds : undefined,
+          })
+        : await api.exportData({
+            scope,
+            collectionId: scope === "collection" ? collectionId : undefined,
+            itemIds: scope === "selected" ? itemIds : undefined,
+            format,
+            includeOriginals,
+            includeExtracted,
+            includeAi,
+            includeComments,
+          });
       const uri = `${FileSystem.cacheDirectory ?? ""}${result.filename}`;
       await FileSystem.writeAsStringAsync(uri, result.data, {
-        encoding: FileSystem.EncodingType.UTF8,
+        encoding: format === "obsidian" ? FileSystem.EncodingType.Base64 : FileSystem.EncodingType.UTF8,
       });
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, { mimeType: result.mime, dialogTitle: t("modals.exportTitle") });
@@ -86,11 +92,12 @@ export const ExportSheet = forwardRef<ExportSheetHandle>(function ExportSheet(_p
         <SegmentedFilter
           ariaLabel={t("modals.exportFormat")}
           value={format}
-          onChange={(v) => setFormat(v as "json" | "markdown")}
+          onChange={(v) => setFormat(v as "json" | "markdown" | "obsidian")}
           compact
           options={[
             { value: "json", label: t("modals.exportFormatJson") },
             { value: "markdown", label: t("modals.exportFormatMarkdown") },
+            { value: "obsidian", label: "Obsidian" },
           ]}
         />
 

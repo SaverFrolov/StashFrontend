@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -22,6 +23,7 @@ import {
   ExternalLink,
   File as FileIcon,
   FolderPlus,
+  Image as ImageIcon,
   Link2,
   MoreHorizontal,
   Music,
@@ -41,7 +43,7 @@ import { VideoView, useVideoPlayer } from "expo-video";
 import type { Item, ItemPatch } from "@inbox/api-client";
 import { radii, rgba, statusLabelKey } from "@inbox/ui-core";
 import { fonts, useTheme } from "../../src/theme/ThemeProvider";
-import { getApiClient, onItemUpdated } from "../../src/api";
+import { getApiClient } from "../../src/api";
 import { useAuth } from "../../src/state/AuthContext";
 import { ScreenHeader } from "../../src/components/ScreenHeader";
 import { StatusChip } from "../../src/components/StatusChip";
@@ -151,6 +153,11 @@ export default function ItemDetailRoute() {
     queryKey: ["item", id],
     queryFn: () => api.getItem(id!),
     enabled: Boolean(id),
+    // Live pipeline updates: poll while the item is being processed.
+    refetchInterval: (query) =>
+      query.state.data?.status === "extracting" || query.state.data?.status === "annotating"
+        ? 3000
+        : false,
   });
   const relatedQuery = useQuery({
     queryKey: ["related", id],
@@ -159,15 +166,13 @@ export default function ItemDetailRoute() {
   });
   const collectionsQuery = useQuery({ queryKey: ["collections"], queryFn: () => api.listCollections() });
 
-  // Live pipeline updates for this item
+  const itemStatus = itemQuery.data?.status;
   useEffect(() => {
-    return onItemUpdated((updatedId) => {
-      if (updatedId === id) {
-        void queryClient.invalidateQueries({ queryKey: ["item", id] });
-      }
+    if (itemStatus && itemStatus !== "extracting" && itemStatus !== "annotating") {
       void queryClient.invalidateQueries({ queryKey: ["feed"] });
-    });
-  }, [id, queryClient]);
+      void queryClient.invalidateQueries({ queryKey: ["attention-count"] });
+    }
+  }, [itemStatus, queryClient]);
 
   const patch = useMutation({
     mutationFn: (p: ItemPatch) => api.patchItem(id!, p),
@@ -209,7 +214,7 @@ export default function ItemDetailRoute() {
   }
 
   const itemCollections = (collectionsQuery.data ?? []).filter((c) => item.collectionIds.includes(c.id));
-  const TypeIcon = item.type === "video" ? VideoIcon : item.type === "audio" ? Music : item.source.url ? Link2 : FileIcon;
+  const TypeIcon = item.type === "video" ? VideoIcon : item.type === "audio" ? Music : item.type === "image" ? ImageIcon : item.source.url ? Link2 : FileIcon;
 
   const openOriginal = async () => {
     const url = item.source.url;
@@ -426,7 +431,7 @@ export default function ItemDetailRoute() {
             <Button
               variant="primary"
               size="sm"
-              label={t("item.openOriginal")}
+              label={item.source?.url ? t("item.openSource") : t("item.downloadFile")}
               icon={
                 item.original.file ? (
                   <Download size={14} color="#FFFFFF" strokeWidth={1.5} />
@@ -469,7 +474,7 @@ export default function ItemDetailRoute() {
             </Pressable>
           ) : null}
 
-          {item.original.file && item.type !== "audio" && item.type !== "video" ? (
+          {item.original.file && item.type !== "audio" && item.type !== "video" && item.type !== "image" ? (
             <View style={[styles.fileRow, { borderColor: tokens.glassBorder }]}>
               <FileIcon size={18} color={tokens.textTertiary} strokeWidth={1.5} />
               <View style={{ flex: 1 }}>
@@ -494,6 +499,15 @@ export default function ItemDetailRoute() {
           ) : null}
 
           {item.type === "video" && item.original.file ? <VideoBlock uri={item.original.file.url} /> : null}
+
+          {item.type === "image" && item.original.file ? (
+            <Image
+              source={{ uri: item.original.file.url }}
+              style={{ width: "100%", height: 320, borderRadius: radii.card }}
+              resizeMode="contain"
+              accessibilityLabel={item.original.file.name}
+            />
+          ) : null}
 
           {!item.original.text && !item.original.file && !item.source.url ? (
             <Text style={{ color: tokens.textTertiary, fontFamily: fonts.regular, fontSize: 14 }}>

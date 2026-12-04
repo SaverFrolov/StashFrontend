@@ -1,75 +1,29 @@
-import type { ReactNode } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import type { StyleProp, ViewStyle } from "react-native";
-import { BlurView } from "expo-blur";
-import { glass, rgba } from "@inbox/ui-core";
+import { StyleSheet, View } from "react-native";
+import { radii } from "@inbox/ui-core";
 import { useTheme } from "../theme/ThemeProvider";
 
-export interface GlassSurfaceProps {
-  children?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  /**
-   * Render a solid tinted surface instead of blur. Use for list rows/cards and
-   * low-end devices — blur on Android is expensive (migration plan rule:
-   * blur only for header, tab bar, composer, sheets, dialogs).
-   */
-  fallback?: boolean;
-  /** Extra accent tint compensating Android's missing backdrop saturate(). */
-  tint?: boolean;
-}
-
 /**
- * Liquid-glass panel: translucent green-tinted surface + hairline border.
- * Web parity: blur 20px + saturate 160% -> intensity mapping below; Android
- * gets a richer tint overlay instead of saturate (per migration plan).
+ * На Android expo-blur без рабочего backdrop рисует молочный полупрозрачный
+ * слой поверх контента — именно он «вымывал» все вкладки. Поэтому поверхность
+ * сплошная, с фирменной кромкой; стекло остаётся только там, где blur надёжен.
  */
-export function GlassSurface({ children, style, fallback = false, tint = true }: GlassSurfaceProps) {
-  const { tokens, theme } = useTheme();
-  const borderColor = tokens.glassBorder;
-
-  if (fallback) {
-    return (
-      <View
-        style={[
-          {
-            backgroundColor: tokens.surface,
-            borderColor,
-            borderWidth: StyleSheet.hairlineWidth,
-          },
-          style,
-        ]}
-      >
-        {children}
-      </View>
-    );
-  }
-
+export function GlassSurface(props: any) {
+  const { tokens } = useTheme();
+  const { style, children, ...rest } = props;
   return (
-    <BlurView
-      tint={theme === "dark" ? "dark" : "light"}
-      intensity={Math.min(100, Math.round(glass.blurPx * 4))}
-      experimentalBlurMethod={Platform.OS === "android" ? "none" : undefined}
+    <View
+      {...rest}
       style={[
         {
-          overflow: "hidden",
-          borderColor,
+          backgroundColor: tokens.surface,
+          borderColor: tokens.glassBorder,
           borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: radii.card,
         },
         style,
       ]}
     >
-      {/* Green-tinted surface layer (no white anywhere) + saturate compensation */}
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: tokens.surface }]}
-      />
-      {tint && Platform.OS === "android" && (
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: rgba(tokens.accentRgb, 0.06) }]}
-        />
-      )}
       {children}
-    </BlurView>
+    </View>
   );
 }

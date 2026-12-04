@@ -115,9 +115,9 @@ export function accentOutline(theme: ThemeName, alpha = 0.4): string {
 
 /** Shape */
 export const radii = {
-  control: 10,
-  card: 14,
-  dialog: 18,
+  control: 12,
+  card: 16,
+  dialog: 20,
 } as const;
 
 /** Glass treatment (web: blur 20px + saturate 160%; Android compensates saturate
@@ -174,11 +174,7 @@ export const layout = {
 } as const;
 
 /** Touch targets: >=44dp (48 preferred); compact filter bar >=32dp. */
-export const touchTargets = {
-  min: 44,
-  preferred: 48,
-  compactMin: 32,
-} as const;
+export const touchTargets = { min: 44, preferred: 52, compactMin: 40 } as const;
 
 /** Condensing filter bar hysteresis thresholds (px) — same on web and mobile. */
 export const condenseThresholds = {

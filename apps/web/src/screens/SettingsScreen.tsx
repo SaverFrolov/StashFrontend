@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, KeyRound, Plus, Smartphone, Trash2 } from "lucide-react";
+import { Monitor, Download, Copy, KeyRound, Plus, Smartphone, Trash2 } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -39,6 +39,22 @@ const sectionLabelKey: Record<Section, string> = {
 };
 
 /** S10 /settings — left sub-navigation on desktop; top tabs on mobile. */
+
+/** Скачивание нативных клиентов: Windows (.exe) и Android (.apk). */
+function DownloadsSection() {
+  return (
+    <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+      <h3 className="text-base font-semibold text-white">Приложение</h3>
+      <p className="text-sm text-slate-400 mb-4">Нативные клиенты Stash для компьютера и телефона</p>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <a href="/downloads/Stash-windows.exe" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] shadow-[0_10px_28px_-10px_rgba(14,124,102,0.55)] hover:brightness-110 active:scale-[0.98] transition"><Monitor size={18} /> Скачать для Windows</a>
+        <a href="/downloads/Stash-android.apk" download className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[#3FB59B] border border-[#3FB59B]/40 bg-[#3FB59B]/10 hover:bg-[#3FB59B]/15 active:scale-[0.98] transition"><Smartphone size={18} /> Скачать для Android</a>
+      </div>
+      <p className="text-sm text-slate-400 mt-3 text-xs flex items-center gap-1.5"><Download size={13} /> Windows — portable .exe, без установки. Android — APK, разрешите установку из браузера.</p>
+    </section>
+  );
+}
+
 export function SettingsScreen() {
   const { t } = useTranslation();
 
@@ -128,14 +144,26 @@ function AccountSection() {
 
   const [name, setName] = useState(session?.user.name ?? "");
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   const updateMutation = useMutation({
     mutationFn: async () => {
-      await api.updateAccount({ name: name.trim() || undefined, password: password || undefined });
+      await api.updateAccount({
+        name: name.trim() || undefined,
+        password: password || undefined,
+        currentPassword: password ? currentPassword : undefined,
+      });
     },
     onSuccess: () => {
       setPassword("");
+      setCurrentPassword("");
       toast.toast({ variant: "success", message: t("settings.passwordChanged") });
+    },
+    onError: () => {
+      toast.toast({
+        variant: "error",
+        message: password ? t("settings.currentPasswordWrong") : t("settings.saveFailed"),
+      });
     },
   });
 
@@ -175,11 +203,26 @@ function AccountSection() {
               placeholder={t("settings.changePassword")}
             />
           </Field>
+          {password && (
+            <Field label={t("settings.currentPassword")} htmlFor="acc-current-password">
+              <Input
+                id="acc-current-password"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+            </Field>
+          )}
           <div>
             <Button
               variant="primary"
               onClick={() => updateMutation.mutate()}
-              disabled={updateMutation.isPending || (!password && name === session?.user.name)}
+              disabled={
+                updateMutation.isPending ||
+                (!password && name === session?.user.name) ||
+                (Boolean(password) && !currentPassword)
+              }
             >
               {t("common.save")}
             </Button>
@@ -558,7 +601,8 @@ function AboutSection() {
         <div>
           <dt className="text-text-tertiary">{t("settings.aboutLicenses")}</dt>
           <dd className="text-text-secondary">{t("settings.aboutLicensesList")}</dd>
-        </div>
+        <DownloadsSection />
+    </div>
       </dl>
     </SectionCard>
   );
