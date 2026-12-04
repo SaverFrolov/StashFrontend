@@ -10,6 +10,9 @@ export default function RoomScreen() {
   const token = pickToken(useAuth() as any);
   const qc = useQueryClient();
   const [q, setQ] = useState("");
+  const [askQ, setAskQ] = useState("");
+  const [askA, setAskA] = useState<any>(null);
+  const [askBusy, setAskBusy] = useState(false);
   const [err, setErr] = useState("");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -69,6 +72,15 @@ export default function RoomScreen() {
     catch (e: any) { setErr(String(e?.message || e)); }
   };
 
+  const askRoom = async () => {
+    const v = askQ.trim();
+    if (!v || askBusy) return;
+    setAskBusy(true); setErr("");
+    try { setAskA(await roomsApi.ask(token, id, v)); }
+    catch (e: any) { setErr(String(e?.message || e)); }
+    finally { setAskBusy(false); }
+  };
+
   return (
     <div className="h-full min-h-0 overflow-y-auto overscroll-contain">
       <div className="p-4 sm:p-6 max-w-3xl mx-auto">
@@ -93,6 +105,29 @@ export default function RoomScreen() {
 
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по комнате"
           className="w-full mb-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 outline-none focus:border-[#3FB59B]/60" />
+
+        <div className="mb-4 rounded-xl border border-[#3FB59B]/25 bg-[#3FB59B]/5 p-3">
+          <div className="flex gap-2">
+            <input value={askQ} onChange={(e) => setAskQ(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && askRoom()}
+              placeholder="Спросить по содержимому комнаты"
+              className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-[#3FB59B]/60" />
+            <button onClick={askRoom} disabled={askBusy || !askQ.trim()}
+              className="rounded-lg px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] disabled:opacity-40">
+              {askBusy ? "…" : "Спросить"}
+            </button>
+          </div>
+          {askA?.answer && <div className="mt-3 text-sm whitespace-pre-wrap opacity-90">{askA.answer}</div>}
+          {!!askA?.sources?.length && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {askA.sources.map((sr: any, i: number) => (
+                <span key={i} className="text-[11px] rounded-full border border-white/10 px-2 py-0.5 opacity-70">
+                  {sr.title || sr.item_id || "источник"}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
         {(err || itemsQ.error) && (
           <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm">

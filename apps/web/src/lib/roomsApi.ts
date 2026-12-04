@@ -46,6 +46,7 @@ export const roomsApi = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
   reprocess: (t: string, id: string, iid: string) => req(t, `/rooms/${id}/items/${iid}/reprocess`, { method: "POST" }),
+  ask: (t: string, id: string, q: string) => req(t, `/rooms/${id}/ask`, { method: "POST", body: JSON.stringify({ q }) }),
   invite: (t: string, id: string) => req(t, `/rooms/${id}/invite`, { method: "POST" }),
   join: (t: string, invite: string) => req(t, `/join/${invite}`, { method: "POST" }),
 };
