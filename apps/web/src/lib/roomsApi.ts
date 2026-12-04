@@ -45,6 +45,7 @@ export const roomsApi = {
     a.href = url; a.download = name || "file"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
+  reprocess: (t: string, id: string, iid: string) => req(t, `/rooms/${id}/items/${iid}/reprocess`, { method: "POST" }),
   invite: (t: string, id: string) => req(t, `/rooms/${id}/invite`, { method: "POST" }),
   join: (t: string, invite: string) => req(t, `/join/${invite}`, { method: "POST" }),
 };
