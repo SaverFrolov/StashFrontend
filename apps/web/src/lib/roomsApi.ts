@@ -35,6 +35,16 @@ export const roomsApi = {
     req(t, `/rooms/${id}/items/${iid}`, { method: "PATCH", body: JSON.stringify(body) }),
   remove: (t: string, id: string, iid: string) => req(t, `/rooms/${id}/items/${iid}`, { method: "DELETE" }),
   tags: (t: string, id: string) => req(t, `/rooms/${id}/tags`),
+  upload: (t: string, id: string, body: { name: string; mimeType: string; data: string; tags?: string[] }) =>
+    req(t, `/rooms/${id}/files`, { method: "POST", body: JSON.stringify(body) }),
+  download: async (t: string, id: string, iid: string, name: string) => {
+    const r = await fetch(`/rooms/${id}/items/${iid}/file`, { headers: { Authorization: `Bearer ${t}` } });
+    if (!r.ok) throw new Error(await r.text());
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = name || "file"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   invite: (t: string, id: string) => req(t, `/rooms/${id}/invite`, { method: "POST" }),
   join: (t: string, invite: string) => req(t, `/join/${invite}`, { method: "POST" }),
 };

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../state/auth";
 import { roomsApi, pickToken } from "../lib/roomsApi";
+import { RoomComposer } from "../components/RoomComposer";
 
 const TYPES = [
   { v: "", label: "Все" },
@@ -19,9 +20,6 @@ export default function RoomScreen() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [tag, setTag] = useState("");
-  const [text, setText] = useState("");
-  const [tags, setTags] = useState("");
-  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -50,18 +48,6 @@ export default function RoomScreen() {
     qc.invalidateQueries({ queryKey: ["room-tags", id] });
   };
   const parseTags = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
-
-  const add = async () => {
-    const v = text.trim();
-    if (!v || busy) return;
-    setBusy(true); setErr("");
-    try {
-      const isLink = /^https?:\/\//i.test(v);
-      await roomsApi.add(token, id, isLink ? { kind: "link", url: v, tags: parseTags(tags) } : { kind: "text", text: v, tags: parseTags(tags) });
-      setText(""); setTags(""); refresh();
-    } catch (e: any) { setErr(String(e?.message || e)); }
-    finally { setBusy(false); }
-  };
 
   const invite = async () => {
     setErr("");
@@ -131,14 +117,7 @@ export default function RoomScreen() {
           </div>
         )}
 
-        <div className="flex gap-2 mb-2">
-          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
-            placeholder="Заметка или ссылка" className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 outline-none focus:border-[#3FB59B]/60" />
-          <button onClick={add} disabled={busy || !text.trim()}
-            className="rounded-xl px-5 py-2 font-semibold text-white bg-gradient-to-r from-[#0E7C66] to-[#0A6552] disabled:opacity-40">Добавить</button>
-        </div>
-        <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Теги через запятую"
-          className="w-full mb-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-[#3FB59B]/60" />
+        <RoomComposer token={token} roomId={id} onAdded={refresh} onError={setErr} />
 
         {(err || itemsQ.error) && (
           <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm">{err || String((itemsQ.error as any)?.message)}</div>
@@ -150,6 +129,10 @@ export default function RoomScreen() {
               className="w-full text-left rounded-xl border border-white/10 bg-white/5 px-4 py-3 hover:bg-white/10 transition">
               <div className="font-medium">{it.title || "(без заголовка)"}</div>
               {it.original_text && <div className="text-sm opacity-70 line-clamp-2 whitespace-pre-wrap">{it.original_text}</div>}
+              {it.file_name && (
+                <span onClick={async (e) => { e.stopPropagation(); try { await roomsApi.download(token, id, it.id, it.file_name); } catch (x: any) { setErr(String(x?.message || x)); } }}
+                  className="inline-block mt-1 text-xs text-[#3FB59B] underline-offset-2 hover:underline">⬇ {it.file_name}</span>
+              )}
               {!!(it.ai_tags || []).length && (
                 <div className="mt-1 flex flex-wrap gap-1">
                   {it.ai_tags.map((t: string) => <span key={t} className="text-[10px] rounded-full border border-white/10 px-2 py-0.5 opacity-70">#{t}</span>)}
