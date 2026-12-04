@@ -178,7 +178,9 @@
     "deleteItem": "Delete item",
     "deletedUndo": "Item deleted",
     "noOriginalText": "No original text available",
-    "ariaLiveStatus": "Status: {{status}}"
+    "ariaLiveStatus": "Status: {{status}}",
+    "openSource": "Open source",
+    "downloadFile": "Download file"
   },
   "search": {
     "placeholder": "Describe what you remember, e.g. the pasta recipe I saved in spring",

@@ -184,7 +184,9 @@
     "deleteItem": "Удалить элемент",
     "deletedUndo": "Элемент удалён",
     "noOriginalText": "Оригинальный текст отсутствует",
-    "ariaLiveStatus": "Статус: {{status}}"
+    "ariaLiveStatus": "Статус: {{status}}",
+    "openSource": "Открыть источник",
+    "downloadFile": "Скачать файл"
   },
   "search": {
     "placeholder": "Опишите, что вы помните, например: рецепт пасты, сохранённый весной",
