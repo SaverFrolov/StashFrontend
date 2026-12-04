@@ -18,7 +18,7 @@ export const pickToken = (a: any): string => {
   return "";
 };
 export const roomsApi = {
-  list: (t: string) => req(t, "/rooms"),
+  list: (t: string) => req(t, "/rooms/list"),
   create: (t: string, name: string) => req(t, "/rooms", { method: "POST", body: JSON.stringify({ name }) }),
   items: (t: string, id: string) => req(t, `/rooms/${id}/items`),
   add: (t: string, id: string, text: string) => req(t, `/rooms/${id}/items`, { method: "POST", body: JSON.stringify({ kind: "text", text }) }),
