@@ -66,7 +66,10 @@ export function App() {
                           </Route>
                           <Route path="/capture" element={<CaptureScreen />} />
                         </Route>
-                      </Routes>
+                      <Route path="/rooms" element={<RoomsScreen />} />
+<Route path="/rooms/:id" element={<RoomScreen />} />
+<Route path="/join/:token" element={<JoinScreen />} />
+</Routes>
                     </Suspense>
                   </CommandPaletteProvider>
                 </ModalProvider>
