@@ -263,7 +263,7 @@ export function AdminScreen() {
       {/* Мобильные карточки: удаление доступно без горизонтальной прокрутки */}
       <div className="mt-3 flex flex-col gap-2 md:hidden">
         {rows.map((u) => {
-          const isSelf = u.id === session?.user.id;
+          const isSelf = u.id === session?.user?.id;
           const share = totalBytes > 0 ? Math.round((u.bytesUsed / totalBytes) * 100) : 0;
           return (
             <article key={u.id} className="admin-card min-w-0 rounded-card border border-border bg-surface p-3">
@@ -316,7 +316,7 @@ export function AdminScreen() {
           </thead>
           <tbody>
             {rows.map((u) => {
-              const isSelf = u.id === session?.user.id;
+              const isSelf = u.id === session?.user?.id;
               return (
                 <tr key={u.id} className="border-b border-border last:border-0 hover:bg-surface-subtle">
                   <td className="max-w-[180px] truncate px-3 py-2 text-text" title={u.name}>

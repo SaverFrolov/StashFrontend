@@ -142,7 +142,7 @@ function AccountSection() {
   const { openConfirm } = useModals();
   const navigate = useNavigate();
 
-  const [name, setName] = useState(session?.user.name ?? "");
+  const [name, setName] = useState(session?.user?.name ?? "");
   const [password, setPassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
 
@@ -170,10 +170,10 @@ function AccountSection() {
   const deleteAccount = () => {
     openConfirm({
       title: t("settings.deleteAccountTitle"),
-      body: t("settings.deleteAccountBody", { email: session?.user.email ?? "" }),
+      body: t("settings.deleteAccountBody", { email: session?.user?.email ?? "" }),
       confirmLabel: t("settings.deleteAccount"),
       danger: true,
-      requireText: session?.user.email,
+      requireText: session?.user?.email,
       requireTextLabel: t("settings.deleteAccountConfirmLabel"),
       onConfirm: async () => {
         await api.deleteAccount();
@@ -191,7 +191,7 @@ function AccountSection() {
             <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label={t("settings.accountEmail")} htmlFor="acc-email">
-            <Input id="acc-email" value={session?.user.email ?? ""} readOnly disabled />
+            <Input id="acc-email" value={session?.user?.email ?? ""} readOnly disabled />
           </Field>
           <Field label={t("settings.newPassword")} htmlFor="acc-password" hint={t("auth.passwordMin")}>
             <Input
@@ -220,7 +220,7 @@ function AccountSection() {
               onClick={() => updateMutation.mutate()}
               disabled={
                 updateMutation.isPending ||
-                (!password && name === session?.user.name) ||
+                (!password && name === session?.user?.name) ||
                 (Boolean(password) && !currentPassword)
               }
             >

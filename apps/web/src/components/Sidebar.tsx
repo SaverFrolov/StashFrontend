@@ -59,7 +59,7 @@ export function Sidebar({
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
 
-  const userName = session?.user.name ?? "";
+  const userName = session?.user?.name ?? "";
   const initialsName = useMemo(() => userName || "U", [userName]);
 
   const navItem = (to: string, icon: React.ReactNode, label: string, badge?: number) => (
@@ -181,7 +181,7 @@ export function Sidebar({
 
         <div className="mt-4 flex flex-col gap-0.5">
           {navItem("/tags", <TagIcon size={20} strokeWidth={1.5} />, t("shell.tags"))}
-          {session?.user.isAdmin && navItem("/admin", <Shield size={20} strokeWidth={1.5} />, t("shell.admin"))}
+          {session?.user?.isAdmin && navItem("/admin", <Shield size={20} strokeWidth={1.5} />, t("shell.admin"))}
           <button
             type="button"
             onClick={() => {
@@ -223,7 +223,7 @@ export function Sidebar({
               {!collapsed && (
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-medium text-text">{userName}</span>
-                  <span className="block truncate text-xs text-text-tertiary">{session?.user.email}</span>
+                  <span className="block truncate text-xs text-text-tertiary">{session?.user?.email}</span>
                 </span>
               )}
             </button>

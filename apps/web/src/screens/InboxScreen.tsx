@@ -1,3 +1,4 @@
+import { RoomsQuickStart } from "../components/RoomsQuickStart";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -459,6 +460,7 @@ export function Feed({
         </div>
       </div>
 
+      <RoomsQuickStart />
       {!compact && <Composer />}
     </div>
   );
