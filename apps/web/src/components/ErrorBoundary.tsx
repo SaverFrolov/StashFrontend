@@ -7,18 +7,20 @@ interface Props {
 
 interface State {
   hasError: boolean;
+  msg?: string;
 }
 
 /** S12: error boundary. Plain message + reload; no data loss claims beyond truth. */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
 
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+  static getDerivedStateFromError(e: Error): State {
+    return { hasError: true, msg: String(e?.message || e) };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("UI error", error, info.componentStack);
+    try { localStorage.setItem("stash.lastError", new Date().toISOString() + " " + (error?.stack || error?.message) + "\n" + (info.componentStack || "")); } catch { /* noop */ }
   }
 
   render() {
@@ -29,6 +31,8 @@ export class ErrorBoundary extends Component<Props, State> {
             <h1 className="text-xl font-semibold text-text">Something broke</h1>
             <p className="mt-2 text-base text-text-secondary">
               An unexpected UI error occurred. Your data is safe.
+            </p>
+            <p className="mt-2 break-words text-xs text-text-secondary opacity-70">{this.state.msg}
             </p>
             <button
               type="button"
