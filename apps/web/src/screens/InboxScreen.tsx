@@ -161,19 +161,34 @@ export function Feed({
     const next = dockPending.current;
     dockPending.current = null;
     if (next === null || !setCondensed || next === condensedRef.current) return;
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (typeof doc.startViewTransition === "function" && !reduceMotion) {
-      doc.startViewTransition(() => { flushSync(() => setCondensed(next)); });
-    } else {
-      setCondensed(next);
-    }
+
+    // FLIP вместо View Transition: морфинг того же бара, но без заморозки страницы.
+    const bar = barRef.current;
+    const first = bar?.getBoundingClientRect();
+    flushSync(() => setCondensed(next));
+    const last = bar?.getBoundingClientRect();
+    if (!bar || !first || !last) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    const sx = first.width / Math.max(last.width, 1);
+    const sy = first.height / Math.max(last.height, 1);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+
+    bar.animate(
+      [
+        { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+        { transformOrigin: "top left", transform: "translate(0px, 0px) scale(1, 1)" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    );
   }, [setCondensed]);
 
   const queueDock = useCallback((next: boolean) => {
     dockPending.current = next;
     window.clearTimeout(dockTimer.current);
-    dockTimer.current = window.setTimeout(runDock, 140);
+    runDock();
   }, [runDock]);
 
   // Пока палец/колесо двигают ленту, переход не запускается — он ждёт паузы.
