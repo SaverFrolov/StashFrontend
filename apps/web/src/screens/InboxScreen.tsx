@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -68,7 +67,6 @@ export function Feed({
   const barRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const firstEvalRef = useRef(true);
   const [barHeight, setBarHeight] = useState(0);
 
   const feedQuery = useInfiniteQuery({
@@ -135,6 +133,7 @@ export function Feed({
       const el = scrollRef.current;
       if (!el || compact || !setCondensed) return;
       const y = el.scrollTop;
+      if (el.scrollHeight - y - el.clientHeight < 600) void loadOlder();
       const now = performance.now();
       if (now - flipAt.current < 300) return;
       const next = condensed ? y > 24 : y > 80;
