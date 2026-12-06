@@ -126,10 +126,15 @@ export function Feed({
     }
   }, [feedQuery]);
 
+  const loadRaf = useRef(0);
   const onScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    if (el.scrollTop < 80) loadOlder();
+    if (loadRaf.current) return;
+    loadRaf.current = requestAnimationFrame(() => {
+      loadRaf.current = 0;
+      const el = scrollRef.current;
+      if (!el) return;
+      if (el.scrollTop < 80) loadOlder();
+    });
   };
 
   // Measure the in-flow bar height (the placeholder reserves it when docked)
@@ -148,6 +153,44 @@ export function Feed({
     ro.observe(bar);
     return () => ro.disconnect();
   }, []);
+
+  const dockTimer = useRef(0);
+  const dockPending = useRef<boolean | null>(null);
+
+  const runDock = useCallback(() => {
+    const next = dockPending.current;
+    dockPending.current = null;
+    if (next === null || !setCondensed || next === condensedRef.current) return;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof doc.startViewTransition === "function" && !reduceMotion) {
+      doc.startViewTransition(() => { flushSync(() => setCondensed(next)); });
+    } else {
+      setCondensed(next);
+    }
+  }, [setCondensed]);
+
+  const queueDock = useCallback((next: boolean) => {
+    dockPending.current = next;
+    window.clearTimeout(dockTimer.current);
+    dockTimer.current = window.setTimeout(runDock, 140);
+  }, [runDock]);
+
+  // Пока палец/колесо двигают ленту, переход не запускается — он ждёт паузы.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onMove = () => {
+      if (dockPending.current === null) return;
+      window.clearTimeout(dockTimer.current);
+      dockTimer.current = window.setTimeout(runDock, 140);
+    };
+    el.addEventListener("scroll", onMove, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onMove);
+      window.clearTimeout(dockTimer.current);
+    };
+  }, [runDock]);
 
   // Condense trigger: IntersectionObserver on the live-edge sentinel (no scroll
   // listeners). Hysteresis via observer re-creation: condense when the sentinel
@@ -171,22 +214,13 @@ export function Feed({
           return;
         }
         if (next === condensed) return;
-        // View Transitions morph with instant fallback; compositor-only.
-        const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (typeof doc.startViewTransition === "function" && !reduceMotion) {
-          doc.startViewTransition(() => {
-            flushSync(() => setCondensed(next));
-          });
-        } else {
-          setCondensed(next);
-        }
+        queueDock(next);
       },
       { root, rootMargin, threshold: 0 },
     );
     io.observe(sentinel);
     return () => io.disconnect();
-  }, [compact, condensed, setCondensed, items.length]);
+  }, [compact, condensed, setCondensed, items.length, queueDock]);
 
   // Leaving the feed (e.g. into the detail pane) restores the normal header.
   useEffect(() => () => setCondensed?.(false), [setCondensed]);
