@@ -126,39 +126,34 @@ export function Feed({
   }, [feedQuery]);
 
   const scrollRaf = useRef(0);
-  const flipAt = useRef(0);
+
+  const applyCondensed = (y: number) => {
+    if (compact || !setCondensed) return;
+    const next = condensedRef.current ? y > 24 : y > 80;
+    if (next === condensedRef.current) return;
+    if (next && barRef.current && !barHeight) setBarHeight(barRef.current.offsetHeight);
+    flushSync(() => setCondensed(next));
+  };
+
   const onScroll = () => {
     if (scrollRaf.current) return;
     scrollRaf.current = requestAnimationFrame(() => {
       scrollRaf.current = 0;
       const el = scrollRef.current;
-      if (!el || compact || !setCondensed) return;
+      if (!el) return;
       const y = el.scrollTop;
       if (el.scrollHeight - y - el.clientHeight < 600) void loadOlder();
-      const now = performance.now();
-      if (now - flipAt.current < 300) return;
-      const next = condensed ? y > 24 : y > 80;
-      if (next !== condensed) {
-        flipAt.current = now;
-        flushSync(() => setCondensed(next));
-      }
+      applyCondensed(y);
     });
   };
 
-  // стартовая оценка бара: только при входе в экран, тем же гистерезисом,
-  // что и onScroll (80px внутрь / 24px наружу), чтобы состояния не расходились.
+  // стартовая оценка бара при входе в экран — тем же правилом, что и скролл
   useEffect(() => {
     if (compact || !setCondensed) return;
     let raf = 0;
-    const evaluate = () => {
-      const y = scrollRef.current?.scrollTop ?? 0;
-      const next = condensedRef.current ? y > 24 : y > 80;
-      if (next !== condensedRef.current) {
-        flipAt.current = performance.now();
-        flushSync(() => setCondensed(next));
-      }
-    };
-    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(evaluate); });
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => applyCondensed(scrollRef.current?.scrollTop ?? 0));
+    });
     return () => cancelAnimationFrame(raf);
   }, [compact, setCondensed]);
 
@@ -366,7 +361,7 @@ export function Feed({
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]")}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto")}
         aria-busy={feedQuery.isPending}
       >
         {dragOver && (
