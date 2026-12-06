@@ -68,6 +68,7 @@ export function Feed({
   const barRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const firstEvalRef = useRef(true);
   const [barHeight, setBarHeight] = useState(0);
 
   const feedQuery = useInfiniteQuery({
@@ -125,60 +126,11 @@ export function Feed({
     }
   }, [feedQuery]);
 
-  const scrollRaf = useRef(0);
-
-  const applyCondensed = (y: number) => {
-    if (compact || !setCondensed) return;
-    const next = condensedRef.current ? y > 24 : y > 80;
-    if (next === condensedRef.current) return;
-
-    const bar = barRef.current;
-    if (next && bar && !barHeight) setBarHeight(bar.offsetHeight);
-
-    // FLIP: замер до смены состояния, синхронный коммит, замер после,
-    // обратный transform и анимация к нулю. Layout не меняется — скролл живёт.
-    const first = bar?.getBoundingClientRect();
-    flushSync(() => setCondensed(next));
-    const last = bar?.getBoundingClientRect();
-    if (!bar || !first || !last) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const dx = first.left - last.left;
-    const dy = first.top - last.top;
-    const sx = first.width / Math.max(last.width, 1);
-    const sy = first.height / Math.max(last.height, 1);
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
-
-    bar.animate(
-      [
-        { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-        { transformOrigin: "top left", transform: "translate(0px, 0px) scale(1, 1)" },
-      ],
-      { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-    );
-  };;
-
   const onScroll = () => {
-    if (scrollRaf.current) return;
-    scrollRaf.current = requestAnimationFrame(() => {
-      scrollRaf.current = 0;
-      const el = scrollRef.current;
-      if (!el) return;
-      const y = el.scrollTop;
-      if (el.scrollHeight - y - el.clientHeight < 600) void loadOlder();
-      applyCondensed(y);
-    });
+    const el = scrollRef.current;
+    if (!el) return;
+    if (el.scrollTop < 80) loadOlder();
   };
-
-  // стартовая оценка бара при входе в экран — тем же правилом, что и скролл
-  useEffect(() => {
-    if (compact || !setCondensed) return;
-    let raf = 0;
-    raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => applyCondensed(scrollRef.current?.scrollTop ?? 0));
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [compact, setCondensed]);
 
   // Measure the in-flow bar height (the placeholder reserves it when docked)
   // and track horizontal overflow of the compact bar for the edge fade masks.
@@ -186,7 +138,7 @@ export function Feed({
     const bar = barRef.current;
     if (!bar || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => {
-      if (!condensedRef.current) setBarHeight((h) => (h === bar.offsetHeight ? h : bar.offsetHeight));
+      if (!condensedRef.current) setBarHeight(bar.offsetHeight);
       const list = bar.querySelector<HTMLElement>('[role="tablist"]');
       if (list && fadeRef.current) {
         if (list.scrollWidth > list.clientWidth + 1) fadeRef.current.dataset.overflow = "true";
@@ -201,7 +153,40 @@ export function Feed({
   // listeners). Hysteresis via observer re-creation: condense when the sentinel
   // sinks more than 80px below the viewport, expand when back within 24px.
   // iOS overscroll keeps the sentinel visible, so it never flips the state.
-  // condense считается по scrollTop в onScroll — без обратной связи по высоте бара
+  useEffect(() => {
+    if (compact || !setCondensed) return;
+    const root = scrollRef.current;
+    const sentinel = sentinelRef.current;
+    if (!root || !sentinel || typeof IntersectionObserver === "undefined") return;
+    const rootMargin = condensed ? "0px 0px 24px 0px" : "0px 0px 80px 0px";
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const next = !entry.isIntersecting;
+        if (firstEvalRef.current) {
+          // Loaded already scrolled: apply the state instantly, no animation/flash.
+          firstEvalRef.current = false;
+          if (next !== condensed) setCondensed(next);
+          return;
+        }
+        if (next === condensed) return;
+        // View Transitions morph with instant fallback; compositor-only.
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (typeof doc.startViewTransition === "function" && !reduceMotion) {
+          doc.startViewTransition(() => {
+            flushSync(() => setCondensed(next));
+          });
+        } else {
+          setCondensed(next);
+        }
+      },
+      { root, rootMargin, threshold: 0 },
+    );
+    io.observe(sentinel);
+    return () => io.disconnect();
+  }, [compact, condensed, setCondensed, items.length]);
 
   // Leaving the feed (e.g. into the detail pane) restores the normal header.
   useEffect(() => () => setCondensed?.(false), [setCondensed]);
