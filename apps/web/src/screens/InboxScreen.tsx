@@ -144,6 +144,18 @@ export function Feed({
     });
   };
 
+  // стартовая оценка бара: при входе в экран и при смене набора записей
+  // состояние приводится к фактическому scrollTop, а не наследуется прошлым.
+  useEffect(() => {
+    if (compact || !setCondensed) return;
+    const id = requestAnimationFrame(() => {
+      const y = scrollRef.current?.scrollTop ?? 0;
+      const next = y > 80;
+      if (next !== condensedRef.current) setCondensed(next);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [compact, setCondensed, items.length]);
+
   // Measure the in-flow bar height (the placeholder reserves it when docked)
   // and track horizontal overflow of the compact bar for the edge fade masks.
   useEffect(() => {
