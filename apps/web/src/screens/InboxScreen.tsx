@@ -163,7 +163,7 @@ export function Feed({
     const bar = barRef.current;
     if (!bar || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => {
-      if (!condensedRef.current) setBarHeight(bar.offsetHeight);
+      if (!condensedRef.current) setBarHeight((h) => (h === bar.offsetHeight ? h : bar.offsetHeight));
       const list = bar.querySelector<HTMLElement>('[role="tablist"]');
       if (list && fadeRef.current) {
         if (list.scrollWidth > list.clientWidth + 1) fadeRef.current.dataset.overflow = "true";
