@@ -144,17 +144,22 @@ export function Feed({
     });
   };
 
-  // стартовая оценка бара: при входе в экран и при смене набора записей
-  // состояние приводится к фактическому scrollTop, а не наследуется прошлым.
+  // стартовая оценка бара: только при входе в экран, тем же гистерезисом,
+  // что и onScroll (80px внутрь / 24px наружу), чтобы состояния не расходились.
   useEffect(() => {
     if (compact || !setCondensed) return;
-    const id = requestAnimationFrame(() => {
+    let raf = 0;
+    const evaluate = () => {
       const y = scrollRef.current?.scrollTop ?? 0;
-      const next = y > 80;
-      if (next !== condensedRef.current) setCondensed(next);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [compact, setCondensed, items.length]);
+      const next = condensedRef.current ? y > 24 : y > 80;
+      if (next !== condensedRef.current) {
+        flipAt.current = performance.now();
+        setCondensed(next);
+      }
+    };
+    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(evaluate); });
+    return () => cancelAnimationFrame(raf);
+  }, [compact, setCondensed]);
 
   // Measure the in-flow bar height (the placeholder reserves it when docked)
   // and track horizontal overflow of the compact bar for the edge fade masks.
