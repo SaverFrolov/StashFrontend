@@ -126,10 +126,23 @@ export function Feed({
     }
   }, [feedQuery]);
 
+  const scrollRaf = useRef(0);
+  const flipAt = useRef(0);
   const onScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    if (el.scrollTop < 80) loadOlder();
+    if (scrollRaf.current) return;
+    scrollRaf.current = requestAnimationFrame(() => {
+      scrollRaf.current = 0;
+      const el = scrollRef.current;
+      if (!el || compact || !setCondensed) return;
+      const y = el.scrollTop;
+      const now = performance.now();
+      if (now - flipAt.current < 300) return;
+      const next = condensed ? y > 24 : y > 80;
+      if (next !== condensed) {
+        flipAt.current = now;
+        setCondensed(next);
+      }
+    });
   };
 
   // Measure the in-flow bar height (the placeholder reserves it when docked)
@@ -153,40 +166,7 @@ export function Feed({
   // listeners). Hysteresis via observer re-creation: condense when the sentinel
   // sinks more than 80px below the viewport, expand when back within 24px.
   // iOS overscroll keeps the sentinel visible, so it never flips the state.
-  useEffect(() => {
-    if (compact || !setCondensed) return;
-    const root = scrollRef.current;
-    const sentinel = sentinelRef.current;
-    if (!root || !sentinel || typeof IntersectionObserver === "undefined") return;
-    const rootMargin = condensed ? "0px 0px 24px 0px" : "0px 0px 80px 0px";
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        const next = !entry.isIntersecting;
-        if (firstEvalRef.current) {
-          // Loaded already scrolled: apply the state instantly, no animation/flash.
-          firstEvalRef.current = false;
-          if (next !== condensed) setCondensed(next);
-          return;
-        }
-        if (next === condensed) return;
-        // View Transitions morph with instant fallback; compositor-only.
-        const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (typeof doc.startViewTransition === "function" && !reduceMotion) {
-          doc.startViewTransition(() => {
-            flushSync(() => setCondensed(next));
-          });
-        } else {
-          setCondensed(next);
-        }
-      },
-      { root, rootMargin, threshold: 0 },
-    );
-    io.observe(sentinel);
-    return () => io.disconnect();
-  }, [compact, condensed, setCondensed, items.length]);
+  // condense считается по scrollTop в onScroll — без обратной связи по высоте бара
 
   // Leaving the feed (e.g. into the detail pane) restores the normal header.
   useEffect(() => () => setCondensed?.(false), [setCondensed]);
@@ -369,7 +349,7 @@ export function Feed({
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto")}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]")}
         aria-busy={feedQuery.isPending}
       >
         {dragOver && (
