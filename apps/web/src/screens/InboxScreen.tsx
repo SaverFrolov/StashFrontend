@@ -131,9 +131,32 @@ export function Feed({
     if (compact || !setCondensed) return;
     const next = condensedRef.current ? y > 24 : y > 80;
     if (next === condensedRef.current) return;
-    if (next && barRef.current && !barHeight) setBarHeight(barRef.current.offsetHeight);
+
+    const bar = barRef.current;
+    if (next && bar && !barHeight) setBarHeight(bar.offsetHeight);
+
+    // FLIP: замер до смены состояния, синхронный коммит, замер после,
+    // обратный transform и анимация к нулю. Layout не меняется — скролл живёт.
+    const first = bar?.getBoundingClientRect();
     flushSync(() => setCondensed(next));
-  };
+    const last = bar?.getBoundingClientRect();
+    if (!bar || !first || !last) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    const sx = first.width / Math.max(last.width, 1);
+    const sy = first.height / Math.max(last.height, 1);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+
+    bar.animate(
+      [
+        { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+        { transformOrigin: "top left", transform: "translate(0px, 0px) scale(1, 1)" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    );
+  };;
 
   const onScroll = () => {
     if (scrollRaf.current) return;
