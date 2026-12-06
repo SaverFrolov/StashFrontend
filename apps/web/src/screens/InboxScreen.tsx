@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -139,7 +140,7 @@ export function Feed({
       const next = condensed ? y > 24 : y > 80;
       if (next !== condensed) {
         flipAt.current = now;
-        setCondensed(next);
+        flushSync(() => setCondensed(next));
       }
     });
   };
@@ -154,7 +155,7 @@ export function Feed({
       const next = condensedRef.current ? y > 24 : y > 80;
       if (next !== condensedRef.current) {
         flipAt.current = performance.now();
-        setCondensed(next);
+        flushSync(() => setCondensed(next));
       }
     };
     raf = requestAnimationFrame(() => { raf = requestAnimationFrame(evaluate); });
